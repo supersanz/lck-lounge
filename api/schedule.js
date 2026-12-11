@@ -52,7 +52,9 @@ function stageName(overview, tab) {
 
 module.exports = async (req, res) => {
   const now = new Date();
-  const from = new Date(now.getTime() - 3 * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+  // 확인용: ?from=2026-09-01 처럼 주면 그 날짜부터 가져온다(평소엔 3일 전부터)
+  const q = (req.query && req.query.from) || '';
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q + ' 00:00:00' : new Date(now.getTime() - 3 * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
   const params = new URLSearchParams({
     action: 'cargoquery',
     format: 'json',
@@ -102,7 +104,7 @@ module.exports = async (req, res) => {
     matches,
     events: EVENTS,
   };
-  res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', q ? 'no-store' : 's-maxage=600, stale-while-revalidate=300');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.status(200).send(JSON.stringify(body));
 };

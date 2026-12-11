@@ -52,7 +52,7 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
 .fx2 .spreadpage *,.fx2 .spreadpage *::before,.fx2 .spreadpage *::after{animation:none!important;transition:none!important}
-.fx2 .spreadpage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 70px));mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 70px))}
+.fx2 .spreadpage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 260px));mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 260px))}
 .fx2 .sweeppage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
 .fx2 .sweeppage .pdim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:5}
 .fx2 .curl{position:absolute;top:-20%;bottom:-20%;left:0;width:34%;z-index:2;pointer-events:none;mix-blend-mode:screen;transform:translateX(-80%) skewX(-18deg);background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.35) 44%,rgba(255,255,255,.95) 49%,#fff 50%,rgba(255,255,255,.9) 51%,rgba(255,255,255,.25) 56%,transparent 64%,rgba(255,255,255,.4) 70%,rgba(255,255,255,.55) 71%,transparent 74%,transparent 100%);filter:blur(.6px)}
@@ -535,7 +535,7 @@ function prodSvg(k,t){
 }
 function paint(t){document.documentElement.style.setProperty('--c1',t?t.c1:'#7C5CFF');app.style.setProperty('--c1',t?t.c1:'#7C5CFF');app.style.setProperty('--c2',t?t.c2:'#2B1F66');app.style.setProperty('--on',t?t.tn:'#fff')}
 function setFav(id,ev){
-  const t=byId[id];fav=id;sf='mine';
+  const t=byId[id],prevFav=fav;fav=id;sf='mine';
   try{localStorage.setItem('lck-fav',id)}catch(e){}
   const r=app.getBoundingClientRect(),x=ev?ev.clientX-r.left:r.width/2,y=ev?ev.clientY-r.top:r.height/2;
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
@@ -550,11 +550,12 @@ function setFav(id,ev){
   em.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:400,easing:'cubic-bezier(.2,1.2,.3,1)',fill:'both'});
   setTimeout(()=>{
     // 새 화면을 먼저 그려두되 색은 아직 이전 팀 색
-    if(view==='onboard')view='home';render();
+    view='home';render();const sc0=app.querySelector('main');if(sc0)sc0.scrollTop=0;
     const ar=app.getBoundingClientRect(),er=em.getBoundingClientRect();
-    const tgt=app.querySelector('.top [data-go="my"] .badge');
+    let tgt=app.querySelector('.top [data-go="my"] .badge');
+    if(tgt&&prevFav&&byId[prevFav]){tgt.outerHTML=badge(byId[prevFav],40);tgt=app.querySelector('.top [data-go="my"] .badge')}
     let tx=ar.width/2,ty=ar.height*.42,sc=.3;
-    if(tgt){const r=tgt.getBoundingClientRect();tx=r.left-ar.left+r.width/2;ty=r.top-ar.top+r.height/2;sc=r.width/er.width;tgt.style.visibility='hidden'}
+    if(tgt){const r=tgt.getBoundingClientRect();tx=r.left-ar.left+r.width/2;ty=r.top-ar.top+r.height/2;sc=r.width/er.width}
     const cx=er.left-ar.left+er.width/2,cy=er.top-ar.top+er.height/2;
     em.getAnimations().forEach(a=>a.cancel());
     const fly=em.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(tx-cx)*.45}px,${(ty-cy)*.45-30}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${tx-cx}px,${ty-cy}px) scale(${sc})`}],{duration:440,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'});
@@ -562,19 +563,20 @@ function setFav(id,ev){
     fly.onfinish=()=>{
       // 이전 팀 색 화면을 위에 한 장 덮고, 내 팀 아이콘 자리부터 구멍이 넓어지며 새 색이 드러남
       const scr=app.querySelector('main'),st=scr?scr.scrollTop:0;
-      if(tgt)tgt.style.visibility='';
+      if(tgt)tgt.outerHTML=badge(t,40);
       const page=app.cloneNode(true);page.removeAttribute('id');page.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
       const o=page.querySelector('.fx2');if(o)o.remove();page.classList.add('spreadpage');
       page.style.setProperty('--sx',tx+'px');page.style.setProperty('--sy',ty+'px');
       document.body.style.transition='none';app.style.transition='none';
       paint(t);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.style.transition='';app.style.transition=''}));
-      fx.innerHTML='';fx.appendChild(page);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
+      fx.querySelector('.dim')&&fx.querySelector('.dim').remove();fx.insertBefore(page,em);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
       const R=Math.hypot(Math.max(tx,ar.width-tx),Math.max(ty,ar.height-ty))+80;
-      page.animate([{'--rr':'0px'},{'--rr':R+'px'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+      page.animate([{'--rr':'0px'},{'--rr':R+'px'}],{duration:620,delay:120,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'});
+      em.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
       const nt=app.querySelector('.top [data-go="my"] .badge');
       if(nt)nt.animate([{transform:'scale(1.25)'},{transform:'scale(.94)',offset:.5},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
-      setTimeout(()=>fx.remove(),700);
+      setTimeout(()=>fx.remove(),800);
     };
   },460);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}

@@ -271,6 +271,21 @@ button.card:active{transform:scale(.98)}
 .watch{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:14px;text-align:left}
 .watch .wi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c1);color:var(--on);font-size:16px;transition:background .9s}
 .watch b{display:block;font-size:var(--f3)}.watch small{font-size:var(--f1);color:var(--sub)}.watch .cv{margin-left:auto;color:var(--sub);font-size:var(--f4)}
+.pcar{margin:0 -20px 6px}
+.pctrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px calc(50% - 110px) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pctrack::-webkit-scrollbar{display:none}
+.pc{flex:none;width:220px;height:310px;border-radius:18px;position:relative;overflow:hidden;scroll-snap-align:center;cursor:pointer;background:linear-gradient(165deg,color-mix(in oklab,var(--t1) 80%,#fff 20%) 0%,var(--t1) 40%,color-mix(in oklab,var(--t1) 70%,#000) 100%);transform:scale(.88);opacity:.5;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+.pc.on{transform:none;opacity:1;cursor:default}
+.pghost{position:absolute;left:50%;top:58px;transform:translateX(-50%);font:900 150px/1 var(--num);color:#fff;opacity:.09;white-space:nowrap;letter-spacing:-.02em}
+.ppos{position:absolute;left:16px;top:16px;font:800 36px/1 var(--num);color:var(--tn);letter-spacing:.01em}
+.pvn{position:absolute;right:12px;top:66px;writing-mode:vertical-rl;font:800 18px/1 var(--num);letter-spacing:.04em;color:var(--tn);white-space:nowrap}
+.pc img{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);height:230px;width:auto;max-width:none;object-fit:contain;object-position:50% 100%}
+.pstripe{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;clip-path:polygon(0 40%,100% 8%,100% 20%,0 52%)}
+.pband{position:absolute;left:0;right:0;bottom:0;height:86px;background:#12141c;clip-path:polygon(0 52%,100% 20%,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 14px}
+.pband b{font:700 15px/1 Pretendard;color:#fff}.pband em{font:700 13px/1 var(--num);font-style:normal;color:rgba(255,255,255,.55);letter-spacing:.02em}
+.pdots{display:flex;justify-content:center;gap:6px;margin-top:2px}
+.pdots span{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:width .3s,background .3s}
+.pdots span.on{width:18px;background:var(--ink)}
 .players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pl{display:grid;justify-items:center;gap:6px;padding:8px 6px 10px;overflow:hidden}
 .pl .ph{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(90% 80% at 50% 25%,color-mix(in oklab,var(--t1) 45%,#1b1b22),#111116);display:block}
@@ -588,6 +603,18 @@ function realRow(m,showDay){
   <span class="mvs"><span class="tA ${win==='b'?'lose':''}"><em>${a.name}</em>${badge(a,32)}</span><span class="mm">${mid}</span><span class="tB ${win==='a'?'lose':''}">${badge(b,32)}<em>${b.name}</em></span></span><span class="mch">${chev}</span></span>
   <span class="mbot"><span class="hpill" style="${vars(a)}">${a.name} 홈</span><span class="stg">${esc(koStage(m.stage))}</span>${st}</span></button>`;
 }
+// 선수 포지션 (Leaguepedia 2026 LCK 출전 명단 기준)
+const PROLE={"Clear":"Top","Daystar":"Mid","Diable":"Bot","Kellin":"Support","Raptor":"Jungle","Taeyoon":"Bot","VicLa":"Mid","Aiming":"Bot","Andil":"Support","Frog":"Top","Jiwoo":"Bot","LazyFeel":"Bot","Minous":"Support","Rich":"","Ucal":"Mid","Willer":"Jungle","Bdd":"Mid","Cuzz":"Jungle","Ghost":"","PerfecT":"Top","Pollu":"Support","Canyon":"Jungle","Chovy":"Mid","Duro":"Support","Kiin":"Top","Ruler":"Bot","Career":"Support","Lucid":"Jungle","ShowMaker":"Mid","Siwoo":"Top","Smash":"Bot","Casting":"Top","GIDEON":"Jungle","Namgung":"Support","Roamer":"Mid","Teddy":"Bot","Clozer":"Mid","DDoiV":"Jungle","deokdam":"Bot","DuDu":"Top","Enosh":"Bot","Life":"Bot","Peter":"Support","Pyosik":"Jungle","Quantum":"","Delight":"Support","Gumayusi":"Bot","Kanavi":"Jungle","Zeka":"Mid","Zeus":"Top","Kingen":"Top","Lehends":"Support","Scout":"Mid","Sponge":"Jungle","Doran":"Top","Faker":"Mid","Keria":"Support","Oner":"Jungle","Peyz":"Bot"};
+const POS={Top:['TOP','탑'],Jungle:['JGL','정글'],Mid:['MID','미드'],Bot:['BOT','원딜'],Support:['SUP','서포터']};
+const PORD=['Top','Jungle','Mid','Bot','Support'];
+function playerCarousel(t){
+  const ps=[...(ROSTER[t.id]||[])].sort((a,b)=>{const x=PORD.indexOf(PROLE[a.n]||''),y=PORD.indexOf(PROLE[b.n]||'');return (x<0?9:x)-(y<0?9:y)});
+  return `<div class="pcar" style="${vars(t)}"><div class="pctrack">${ps.map((p,i)=>{const r=POS[PROLE[p.n]]||['','선수'];return `<div class="pc ${i===0?'on':''}" data-pci="${i}"><span class="pghost">${esc(t.name)}</span>${r[0]?`<span class="ppos">${r[0]}</span>`:''}<span class="pvn">${esc(t.name)} ${esc(p.n.toUpperCase())}</span><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"><span class="pstripe"></span><span class="pband"><b>${r[1]}</b><em>${esc(p.n)}</em></span></div>`}).join('')}</div><div class="pdots">${ps.map((p,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div></div>`;
+}
+document.addEventListener('scroll',e=>{const tr=e.target;if(!tr||!tr.classList||!tr.classList.contains('pctrack'))return;
+  const c=tr.scrollLeft+tr.clientWidth/2,cards=[...tr.children];let bi=0,bd=1e9;cards.forEach((k,i)=>{const d=Math.abs(k.offsetLeft+k.offsetWidth/2-c);if(d<bd){bd=d;bi=i}});
+  cards.forEach((k,i)=>k.classList.toggle('on',i===bi));const dots=tr.parentElement.querySelectorAll('.pdots span');dots.forEach((d,i)=>d.classList.toggle('on',i===bi))},true);
+document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.pc:not(.on)');if(!k)return;const tr=k.parentElement;tr.scrollTo({left:k.offsetLeft+k.offsetWidth/2-tr.clientWidth/2,behavior:'smooth'})});
 const mkey=m=>m.date+'|'+m.time+'|'+m.a+'|'+m.b;
 let PAST=[];
 const allKnown=()=>[...rMatches(),...PAST];
@@ -753,8 +780,8 @@ const V={
   <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
   ${glossLink()}
   <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div>${form.length?`<div class="form2" style="${vars(t)}">${form.map(f=>{const o=byId[f.op];return `<button class="fm" data-team="${f.op}"><span class="fr ${f.r==='W'?'w':''}">${f.r==='W'?'승':'패'}</span><span class="fo">${o?o.name:''}</span><span class="fs">${esc(f.score[0])}:${esc(f.score[1])}</span></button>`}).join('')}</div><p class="note stnote">상대 팀을 누르면 그 팀 정보가 열려요 · 숫자는 세트 스코어</p>`:`<p class="note stnote">${STAND?'최근 경기 기록이 없어요':'경기 기록을 불러오는 중이에요'}</p>`}
-  <div class="sec"><h2>선수단<small>2026 시즌 기준 · 롤은 5명이 한 팀으로 싸워요</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
-  ${(ROSTER[t.id]||[]).length?`<div class="players" style="${vars(t)}">${ROSTER[t.id].map(p=>`<div class="card pl"><span class="ph"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b></div>`).join('')}</div>`:'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
+  <div class="sec"><h2>선수단<small>옆으로 넘겨서 포지션별 선수를 봐요 · 2026 시즌 기준</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
+  ${(ROSTER[t.id]||[]).length?playerCarousel(t):'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
   <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods mini">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}
   <div class="sec"><h2>경기 일정<small>실제 LCK 일정 · 10분마다 자동 업데이트</small></h2></div>${ms.length?ms.map(m=>realRow(m,true)).join(''):`<div class="card none"><span>다가오는 경기가 없어요</span><small>${esc(REAL.headline||'다음 경기 일정 발표 전')}</small></div>`}`;
  },

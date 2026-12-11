@@ -14,6 +14,7 @@
    COLOUR/TYPE: 검정 바탕 + 팀 색 c1·c2, Pretendard + 숫자·팀명 Barlow Condensed
    LAYOUT: 데스크톱은 가운데 폰 프레임, 모바일은 전체 화면, 떠 있는 탭바 */
 @property --c1{syntax:'<color>';inherits:true;initial-value:#7C5CFF}
+@property --rr{syntax:'<length>';inherits:false;initial-value:0px}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#2B1F66}
 :root{color-scheme:dark;--f1:12px;--f2:13px;--f3:15px;--f4:18px;--f5:26px;--n1:16px;--n2:20px;--n3:28px;--n4:40px;--bg:#09090C;--card:#15151B;--card2:#1C1C24;--line:rgba(255,255,255,.07);--ink:#F5F5F8;--sub:#9696A4;--num:'Barlow Condensed',Pretendard,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -50,6 +51,8 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
+.fx2 .spreadpage *,.fx2 .spreadpage *::before,.fx2 .spreadpage *::after{animation:none!important;transition:none!important}
+.fx2 .spreadpage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 70px));mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 70px))}
 .fx2 .sweeppage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
 .fx2 .sweeppage .pdim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:5}
 .fx2 .curl{position:absolute;top:-20%;bottom:-20%;left:0;width:34%;z-index:2;pointer-events:none;mix-blend-mode:screen;transform:translateX(-80%) skewX(-18deg);background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.35) 44%,rgba(255,255,255,.95) 49%,#fff 50%,rgba(255,255,255,.9) 51%,rgba(255,255,255,.25) 56%,transparent 64%,rgba(255,255,255,.4) 70%,rgba(255,255,255,.55) 71%,transparent 74%,transparent 100%);filter:blur(.6px)}
@@ -538,35 +541,42 @@ function setFav(id,ev){
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
   closeSheet();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render()},50);return}
-  // 연출: 로고가 딱 뜸 → 책장 넘기듯 휘어진 경계가 왼쪽→오른쪽으로 샤라락 지나감 → 지나간 자리부터 새 팀 색, 로고는 경계에 흡수
+  // 연출: 로고가 톡 뜸 → 오른쪽 위 '내 팀' 아이콘 자리로 날아가 앉음 → 그 자리에서부터 새 팀 색이 화면으로 번짐
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
   fx.innerHTML=`<div class="dim soft"></div><div class="em">${badge(t,112)}</div>`;
   app.appendChild(fx);
-  const A=(sel,k,o)=>fx.querySelector(sel).animate(k,{fill:'both',...o});
-  A('.dim',[{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
-  A('.em',[{transform:'scale(.84)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.2,.3,1)'});
+  const dim=fx.querySelector('.dim'),em=fx.querySelector('.em');
+  dim.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out',fill:'both'});
+  em.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:400,easing:'cubic-bezier(.2,1.2,.3,1)',fill:'both'});
   setTimeout(()=>{
-    const scr=app.querySelector('main'),st=scr?scr.scrollTop:0;
-    // 지금 화면(이전 팀 색)을 위에 덮어두고
-    const page=app.cloneNode(true);page.removeAttribute('id');page.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-    const old=page.querySelector('.fx2');if(old)old.remove();page.classList.add('sweeppage');
-    page.insertAdjacentHTML('beforeend','<div class="pdim"></div>');
-    const em=fx.querySelector('.em');em.getAnimations().forEach(a=>a.cancel());
-    fx.querySelector('.dim').remove();
-    // 밑에는 새 팀 색 화면
-    document.body.style.transition='none';app.style.transition='none';
-    paint(t);if(view==='onboard')view='home';render();
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.style.transition='';app.style.transition=''}));
-    fx.insertBefore(page,em);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
-    const band=document.createElement('div');band.className='curl';fx.appendChild(band);
-    const D=560,ez='cubic-bezier(.45,0,.2,1)';
-    // 경계가 왼쪽→오른쪽: 위 화면이 왼쪽부터 걷힘
-    page.animate([{WebkitMaskPosition:'100% 0',maskPosition:'100% 0'},{WebkitMaskPosition:'0% 0',maskPosition:'0% 0'}],{duration:D,easing:ez,fill:'forwards'});
-    band.animate([{transform:'translateX(-80%) skewX(-18deg)',opacity:.6},{transform:'translateX(80%) skewX(-18deg)',opacity:1,offset:.45},{transform:'translateX(260%) skewX(-18deg)',opacity:.7}],{duration:D,easing:ez,fill:'forwards'});
-    // 로고는 경계가 지날 때 빨려 들 듯 흐려지며 사라짐
-    em.animate([{transform:'scale(1)',filter:'blur(0) brightness(1)',opacity:1},{transform:'scale(1)',filter:'blur(0) brightness(1.8)',opacity:1,offset:.45},{transform:'translateX(18px) scale(.86)',filter:'blur(6px) brightness(2.2)',opacity:0}],{duration:D*.9,easing:'cubic-bezier(.5,0,.7,.4)',fill:'forwards'});
-  },700);
-  setTimeout(()=>fx.remove(),700+800);
+    // 새 화면을 먼저 그려두되 색은 아직 이전 팀 색
+    if(view==='onboard')view='home';render();
+    const ar=app.getBoundingClientRect(),er=em.getBoundingClientRect();
+    const tgt=app.querySelector('.top [data-go="my"] .badge');
+    let tx=ar.width/2,ty=ar.height*.42,sc=.3;
+    if(tgt){const r=tgt.getBoundingClientRect();tx=r.left-ar.left+r.width/2;ty=r.top-ar.top+r.height/2;sc=r.width/er.width;tgt.style.visibility='hidden'}
+    const cx=er.left-ar.left+er.width/2,cy=er.top-ar.top+er.height/2;
+    em.getAnimations().forEach(a=>a.cancel());
+    const fly=em.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(tx-cx)*.45}px,${(ty-cy)*.45-30}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${tx-cx}px,${ty-cy}px) scale(${sc})`}],{duration:440,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'});
+    dim.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in',fill:'forwards'});
+    fly.onfinish=()=>{
+      // 이전 팀 색 화면을 위에 한 장 덮고, 내 팀 아이콘 자리부터 구멍이 넓어지며 새 색이 드러남
+      const scr=app.querySelector('main'),st=scr?scr.scrollTop:0;
+      if(tgt)tgt.style.visibility='';
+      const page=app.cloneNode(true);page.removeAttribute('id');page.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+      const o=page.querySelector('.fx2');if(o)o.remove();page.classList.add('spreadpage');
+      page.style.setProperty('--sx',tx+'px');page.style.setProperty('--sy',ty+'px');
+      document.body.style.transition='none';app.style.transition='none';
+      paint(t);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.style.transition='';app.style.transition=''}));
+      fx.innerHTML='';fx.appendChild(page);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
+      const R=Math.hypot(Math.max(tx,ar.width-tx),Math.max(ty,ar.height-ty))+80;
+      page.animate([{'--rr':'0px'},{'--rr':R+'px'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+      const nt=app.querySelector('.top [data-go="my"] .badge');
+      if(nt)nt.animate([{transform:'scale(1.25)'},{transform:'scale(.94)',offset:.5},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+      setTimeout(()=>fx.remove(),700);
+    };
+  },460);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }

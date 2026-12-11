@@ -215,12 +215,14 @@ button.card:active{transform:scale(.98)}
 .prod .img{aspect-ratio:1;border-radius:14px;background:radial-gradient(80% 80% at 50% 30%,color-mix(in oklab,var(--t1) 40%,#1b1b22),#121217);display:grid;place-items:center;margin-bottom:8px;position:relative}
 .prod .img svg{width:72%;height:72%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
 .prod .tg{position:absolute;left:8px;top:8px}
-.prod .nm{font-size:var(--f2);font-weight:600;line-height:1.35}
+.prod .nm{font-size:var(--f2);font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .prod .pr{font:800 var(--n2)/1.2 var(--num)}
 .prod .tm{font-size:var(--f1);color:var(--sub)}
-.prow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.off{font:800 var(--n2)/1.2 var(--num);color:#ff4d5e}
-.org{font-size:var(--f1);color:var(--sub)}
+.prow{display:grid;justify-items:start;gap:0;margin-top:4px}
+.pline{display:flex;align-items:baseline;gap:6px}
+.prow .pr{font:800 var(--n2)/1.2 var(--num)}
+.dc{font:800 var(--n2)/1.2 var(--num);color:#ff4d5e}
+.org{font-size:var(--f1);line-height:1.3;color:var(--sub);text-decoration:line-through}
 .prod.out .img>svg{opacity:.35}.prod.out .nm,.prod.out .prow{opacity:.5}
 .soldout{position:absolute;inset:auto 8px 8px auto;font-size:var(--f1);font-weight:800;line-height:1;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff}
 .live-row{grid-template-columns:54px 1fr auto;border-color:rgba(255,45,85,.45);background:linear-gradient(90deg,rgba(255,45,85,.14),var(--card))}
@@ -286,7 +288,8 @@ button.card:active{transform:scale(.98)}
 .prods.mini .prod .img::after{display:none}
 .prods.mini .prod .tm,.prods.mini .prod .nm,.prods.mini .prod .prow{grid-column:2}
 .prods.mini .prod .nm{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.prods.mini .prod .pr,.prods.mini .prod .off{font-size:var(--n1)}
+.prods.mini .prod .pr,.prods.mini .prod .dc{font-size:var(--n1)}
+.prods.mini .prod .nm{min-height:0}
 .prods.mini .soldout{display:none}
 .fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
@@ -582,7 +585,7 @@ function item(id){
   if(id.startsWith('tp|')){const p=TEAMP[+id.split('|')[1]],t=byId[p.t];return {id,name:p.n,sub:`${t.name} · ${p.src}`,price:p.p,orig:0,off:p.off,size:p.size,out:false,noprice:p.p==null,art:()=>lckSvg(p.k,p.col,t.name),tv:vars(t)}}
   const [tid,k]=id.split('|'),t=byId[tid],kd=KINDS.find(x=>x.k===k);return {id,name:`${t.name} ${kd.n}`,sub:t.ko,price:kd.p,orig:0,size:!!kd.size,out:false,art:()=>prodSvg(k,t),tv:vars(t)};
 }
-const priceHtml=(it,big)=>it.noprice?`<span class="org" style="font-size:var(--f2)">가격은 판매처 확인</span>`:`${it.off?`<span class="off">${it.off}%</span>`:''}${it.orig?`<span class="off">${Math.round((1-it.price/it.orig)*100)}%</span>`:''}<span class="pr" ${big?'style="font-size:var(--n3)"':''}>${won(it.price)}</span>${it.orig?`<s class="org">${won(it.orig)}</s>`:''}`;
+const priceHtml=(it,big)=>it.noprice?`<span class="org" style="font-size:var(--f2)">가격은 판매처 확인</span>`:`${it.orig?`<s class="org">${won(it.orig)}</s>`:''}<span class="pline">${it.off||it.orig?`<span class="dc">${it.off||Math.round((1-it.price/it.orig)*100)}%</span>`:''}<span class="pr" ${big?'style="font-size:var(--n3)"':''}>${won(it.price)}</span></span>`;
 const itemCard=it=>`<button class="card prod ${it.out?'out':''}" style="${it.tv}" data-prod="${it.id}"><span class="img">${it.art()}${it.out?'<span class="soldout">품절</span>':''}</span><span class="tm">${it.sub}</span><span class="nm">${it.name}</span><span class="prow">${priceHtml(it)}</span></button>`;
 const prodCard=(t,k)=>`<button class="card prod" style="${vars(t)}" data-prod="${t.id}|${k.k}"><span class="img">${prodSvg(k.k,t)}${k.k==='jersey'?'<span class="pill tg">NEW</span>':''}</span><span class="tm">${t.ko}</span><span class="nm">${t.name} ${k.n}</span><span class="prow"><span class="pr">${won(k.p)}</span></span></button>`;
 const V={

@@ -274,12 +274,12 @@ button.card:active{transform:scale(.98)}
 .pcar{margin:0 -20px 6px}
 .pctrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px calc(50% - 110px) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pctrack::-webkit-scrollbar{display:none}
-.pc{flex:none;width:220px;height:310px;border-radius:18px;position:relative;overflow:hidden;scroll-snap-align:center;cursor:pointer;background:linear-gradient(165deg,color-mix(in oklab,var(--t1) 80%,#fff 20%) 0%,var(--t1) 40%,color-mix(in oklab,var(--t1) 70%,#000) 100%);transform:scale(.88);opacity:.5;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
-.pc.on{transform:none;opacity:1;cursor:default}
+.plc{flex:none;width:220px;height:310px;border-radius:18px;position:relative;overflow:hidden;scroll-snap-align:center;cursor:pointer;background:linear-gradient(165deg,color-mix(in oklab,var(--t1) 80%,#fff 20%) 0%,var(--t1) 40%,color-mix(in oklab,var(--t1) 70%,#000) 100%);transform:scale(.88);opacity:.5;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+.plc.on{transform:none;opacity:1;cursor:default}
 .pghost{position:absolute;left:50%;top:58px;transform:translateX(-50%);font:900 150px/1 var(--num);color:#fff;opacity:.09;white-space:nowrap;letter-spacing:-.02em}
 .ppos{position:absolute;left:16px;top:16px;font:800 36px/1 var(--num);color:var(--tn);letter-spacing:.01em}
 .pvn{position:absolute;right:12px;top:66px;writing-mode:vertical-rl;font:800 18px/1 var(--num);letter-spacing:.04em;color:var(--tn);white-space:nowrap}
-.pc img{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);height:230px;width:auto;max-width:none;object-fit:contain;object-position:50% 100%}
+.plc img{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);height:230px;width:auto;max-width:none;object-fit:contain;object-position:50% 100%}
 .pstripe{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;clip-path:polygon(0 40%,100% 8%,100% 20%,0 52%)}
 .pband{position:absolute;left:0;right:0;bottom:0;height:86px;background:#12141c;clip-path:polygon(0 52%,100% 20%,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 14px}
 .pband b{font:700 15px/1 Pretendard;color:#fff}.pband em{font:700 13px/1 var(--num);font-style:normal;color:rgba(255,255,255,.55);letter-spacing:.02em}
@@ -609,12 +609,12 @@ const POS={Top:['TOP','탑'],Jungle:['JGL','정글'],Mid:['MID','미드'],Bot:['
 const PORD=['Top','Jungle','Mid','Bot','Support'];
 function playerCarousel(t){
   const ps=[...(ROSTER[t.id]||[])].sort((a,b)=>{const x=PORD.indexOf(PROLE[a.n]||''),y=PORD.indexOf(PROLE[b.n]||'');return (x<0?9:x)-(y<0?9:y)});
-  return `<div class="pcar" style="${vars(t)}"><div class="pctrack">${ps.map((p,i)=>{const r=POS[PROLE[p.n]]||['','선수'];return `<div class="pc ${i===0?'on':''}" data-pci="${i}"><span class="pghost">${esc(t.name)}</span>${r[0]?`<span class="ppos">${r[0]}</span>`:''}<span class="pvn">${esc(t.name)} ${esc(p.n.toUpperCase())}</span><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"><span class="pstripe"></span><span class="pband"><b>${r[1]}</b><em>${esc(p.n)}</em></span></div>`}).join('')}</div><div class="pdots">${ps.map((p,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div></div>`;
+  return `<div class="pcar" style="${vars(t)}"><div class="pctrack">${ps.map((p,i)=>{const r=POS[PROLE[p.n]]||['','선수'];return `<div class="plc ${i===0?'on':''}" data-pci="${i}"><span class="pghost">${esc(t.name)}</span>${r[0]?`<span class="ppos">${r[0]}</span>`:''}<span class="pvn">${esc(t.name)} ${esc(p.n.toUpperCase())}</span><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"><span class="pstripe"></span><span class="pband"><b>${r[1]}</b><em>${esc(p.n)}</em></span></div>`}).join('')}</div><div class="pdots">${ps.map((p,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div></div>`;
 }
 document.addEventListener('scroll',e=>{const tr=e.target;if(!tr||!tr.classList||!tr.classList.contains('pctrack'))return;
   const c=tr.scrollLeft+tr.clientWidth/2,cards=[...tr.children];let bi=0,bd=1e9;cards.forEach((k,i)=>{const d=Math.abs(k.offsetLeft+k.offsetWidth/2-c);if(d<bd){bd=d;bi=i}});
   cards.forEach((k,i)=>k.classList.toggle('on',i===bi));const dots=tr.parentElement.querySelectorAll('.pdots span');dots.forEach((d,i)=>d.classList.toggle('on',i===bi))},true);
-document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.pc:not(.on)');if(!k)return;const tr=k.parentElement;tr.scrollTo({left:k.offsetLeft+k.offsetWidth/2-tr.clientWidth/2,behavior:'smooth'})});
+document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.plc:not(.on)');if(!k)return;const tr=k.parentElement;tr.scrollTo({left:k.offsetLeft+k.offsetWidth/2-tr.clientWidth/2,behavior:'smooth'})});
 const mkey=m=>m.date+'|'+m.time+'|'+m.a+'|'+m.b;
 let PAST=[];
 const allKnown=()=>[...rMatches(),...PAST];

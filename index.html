@@ -593,8 +593,7 @@ const V={
   <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
   <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div><div class="form" style="${vars(t)}">${form.map(r=>`<span class="${r==='W'?'w':''}">${r==='W'?'승':'패'}</span>`).join('')}</div>
   <div class="sec"><h2>선수단<small>2026 시즌 기준 · 롤은 5명이 한 팀으로 싸워요</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
-  ${(ROSTER[t.id]||[]).length?`<div class="players" style="${vars(t)}">${ROSTER[t.id].map(p=>`<div class="card pl"><span class="ph"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b></div>`).join('')}</div>
-  <p class="note" style="text-align:left;margin-top:8px">선수 사진 출처: Leaguepedia 등 각 원본 · 이용 허가 미확인 · 학원 시연용</p>`:'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
+  ${(ROSTER[t.id]||[]).length?`<div class="players" style="${vars(t)}">${ROSTER[t.id].map(p=>`<div class="card pl"><span class="ph"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b></div>`).join('')}</div>`:'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
   <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}
   <div class="sec"><h2>경기 일정<small>실제 LCK 일정 · 10분마다 자동 업데이트</small></h2></div>${ms.length?ms.map(m=>realRow(m,true)).join(''):`<div class="card none"><span>다가오는 경기가 없어요</span><small>${esc(REAL.headline||'다음 경기 일정 발표 전')}</small></div>`}`;
  },

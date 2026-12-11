@@ -555,7 +555,8 @@ let PAST=[];
 const allKnown=()=>[...rMatches(),...PAST];
 const findMatch=k=>allKnown().find(x=>mkey(x)===k);
 const mStart=m=>m.start?new Date(m.start):new Date(`${m.date}T${m.time}:00+09:00`);
-const ROADSHOW={}; // 날짜별 특별 경기장 예: {'2027-04-10':{name:'T1 홈그라운드',place:'인스파이어 아레나',team:'t1'}}
+// 날짜별 특별 경기장(팀 로드쇼·결승 등). 새 시즌 발표가 나오면 여기에 추가
+const ROADSHOW={'2026-09-12':{name:'LCK 결승 진출전',place:'서울 KSPO돔'},'2026-09-13':{name:'LCK 결승전',place:'서울 KSPO돔'}};
 const venueOf=m=>ROADSHOW[m.date]||null;
 const NOL='https://nol.yanolja.com/ticket/genre/sports/lck';
 const CHZZK='https://chzzk.naver.com/9381e7d6816e6d915a44a13c0195b202';
@@ -578,7 +579,7 @@ function matchSheet(m){
   <div class="card mhead"><button class="side" data-team="${a.id}">${badge(a,56)}<b>${a.name}</b><span class="hpill" style="${vars(a)}">홈</span></button><span class="mid">${sc?`<b class="num" style="font-size:var(--n4)">${esc(sc[0])} : ${esc(sc[1])}</b><small>${live?'지금 세트 스코어':'최종 세트 스코어'}</small>`:`<b class="num" style="font-size:var(--n3)">VS</b><small>${m.bo?m.bo===5?'5판 3선승':'3판 2선승':''}</small>`}</span><button class="side" data-team="${b.id}">${badge(b,56)}<b>${b.name}</b><span class="hpill away">어웨이</span></button></div>
   <div class="card info">
    ${row('일시',`${dLabel(m.date)} ${esc(m.time)}`)}
-   ${row('경기장',v?`<b style="color:${byId[v.team]?byId[v.team].c1:'inherit'}">${esc(v.name)}</b> · ${esc(v.place)}`:esc(m.venue||'치지직 롤파크 LCK 아레나'))}
+   ${row('경기장',v?`<b style="color:${byId[v.team]?byId[v.team].c1:'inherit'}">${esc(v.name)}</b> · ${esc(v.place)}`:/Finals|결승/i.test(m.stage||'')?'LCK 공식 공지에서 확인해 주세요':esc(m.venue||'치지직 롤파크 LCK 아레나'))}
    ${row('응원석',`<span class="seat" style="${vars(a)}">홈석 ${a.name}</span><span class="seat" style="${vars(b)}">어웨이석 ${b.name}</span>`)}
    ${up?row('티켓',t.isOpen?`<b>예매 중</b> · NOL 티켓`:`<b>${fmtDT(t.open)}</b> 예매 오픈 · NOL 티켓`):''}
   </div>

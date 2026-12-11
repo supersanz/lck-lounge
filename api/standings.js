@@ -54,6 +54,28 @@ module.exports = async (req, res) => {
         place: p && r34.length && !top5.has(id) ? p + 5 : p,
       };
     }
+    // 팀별 최근 5경기(이번 시즌, 결과가 난 경기만)
+    const ms = await cargo({
+      tables: 'MatchSchedule',
+      fields: 'Team1,Team2,Team1Score,Team2Score,Winner,DateTime_UTC,OverviewPage',
+      where: `OverviewPage LIKE "LCK/${season} Season%" AND Winner IS NOT NULL AND Winner != ""`,
+      order_by: 'DateTime_UTC DESC',
+      limit: '400',
+    });
+    out.form = {};
+    for (const m of ms) {
+      const a = teamId(m.Team1), b = teamId(m.Team2);
+      if (!a || !b) continue;
+      const s1 = Number(m.Team1Score), s2 = Number(m.Team2Score);
+      const raw = m['DateTime UTC'] || m.DateTime_UTC || '';
+      const d = new Date(String(raw).replace(' ', 'T') + 'Z');
+      const date = isNaN(d) ? '' : new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+      const winA = String(m.Winner) === '1';
+      for (const [me, op, my, their, win] of [[a, b, s1, s2, winA], [b, a, s2, s1, !winA]]) {
+        const list = (out.form[me] = out.form[me] || []);
+        if (list.length < 5) list.push({ r: win ? 'W' : 'L', op, score: [my, their], date });
+      }
+    }
     out.ok = Object.keys(out.teams).length > 0;
   } catch (e) {
     out.error = String(e.message || e);

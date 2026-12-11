@@ -291,6 +291,12 @@ button.card:active{transform:scale(.98)}
 .prods.mini .prod .pr,.prods.mini .prod .dc{font-size:var(--n1)}
 .prods.mini .prod .nm{min-height:0}
 .prods.mini .soldout{display:none}
+.form2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fm{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fm .fr{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 var(--f2)/1 Pretendard,sans-serif;background:rgba(255,255,255,.06);color:var(--sub)}
+.fm .fr.w{background:var(--t1);color:var(--tn)}
+.fm .fo{font:800 var(--n1)/1 var(--num)}
+.fm .fs{font-size:var(--f1);color:var(--sub);line-height:1}
 .fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:var(--f2);font-weight:700;color:var(--sub);white-space:nowrap}
@@ -616,13 +622,13 @@ const V={
  teams:()=>`${topbar('<h1>팀</h1>')}<p class="lead">LCK 10개 팀 · 팀을 누르면 상세 정보가 열려요.</p>${teamGrid(false)}`,
  detail:()=>{
   const t=byId[detail],i=T.indexOf(t),isFav=fav===detail,ms=rMatches().filter(m=>(m.a===t.id||m.b===t.id)&&m.state!=='done').slice(0,5);
-  const form=['W','L','W','W','L','W','L','L','W'].slice(i%5,i%5+5);
+  const form=(STAND&&STAND.form&&STAND.form[t.id])||[];
   return `<div class="dhead" style="${vars(t)}"><span class="wm">${logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="">`:t.name}</span><button class="back" data-back>‹ 뒤로</button><div class="big">${badge(t,76)}<div><h1>${t.name}</h1><p>${t.ko} · ${t.line}</p></div></div></div>
   ${(()=>{const r=rec(t.id);return r?`<div class="stats"><div class="card stat"><b>${r.w}승 ${r.l}패</b><span>정규 시즌 성적</span></div><div class="card stat"><b>${r.place?r.place+'위':'–'}</b><span>정규 시즌 순위</span></div><div class="card stat"><b>${r.diff>0?'+':''}${r.diff}</b><span>세트 득실</span></div></div>
   <p class="note stnote">${esc(STAND.season)} ${esc(STAND.stage||'정규 시즌')} 기준 · 세트 득실 = 이긴 세트 − 진 세트</p>`:`<div class="stats"><div class="card stat"><b>–</b><span>정규 시즌 성적</span></div><div class="card stat"><b>–</b><span>정규 시즌 순위</span></div><div class="card stat"><b>–</b><span>세트 득실</span></div></div><p class="note stnote">성적을 불러오는 중이에요</p>`})()}
   <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
   ${glossLink()}
-  <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div><div class="form" style="${vars(t)}">${form.map(r=>`<span class="${r==='W'?'w':''}">${r==='W'?'승':'패'}</span>`).join('')}</div>
+  <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div>${form.length?`<div class="form2" style="${vars(t)}">${form.map(f=>{const o=byId[f.op];return `<button class="fm" data-team="${f.op}"><span class="fr ${f.r==='W'?'w':''}">${f.r==='W'?'승':'패'}</span><span class="fo">${o?o.name:''}</span><span class="fs">${esc(f.score[0])}:${esc(f.score[1])}</span></button>`}).join('')}</div><p class="note stnote">상대 팀을 누르면 그 팀 정보가 열려요 · 숫자는 세트 스코어</p>`:`<p class="note stnote">${STAND?'최근 경기 기록이 없어요':'경기 기록을 불러오는 중이에요'}</p>`}
   <div class="sec"><h2>선수단<small>2026 시즌 기준 · 롤은 5명이 한 팀으로 싸워요</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
   ${(ROSTER[t.id]||[]).length?`<div class="players" style="${vars(t)}">${ROSTER[t.id].map(p=>`<div class="card pl"><span class="ph"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b></div>`).join('')}</div>`:'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
   <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods mini">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}

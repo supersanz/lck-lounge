@@ -541,35 +541,36 @@ function setFav(id,ev){
   const BURST=640;
   setTimeout(()=>{
     const em=fx.querySelector('.em'),er=em.getBoundingClientRect(),ar=app.getBoundingClientRect();
-    // 로고 색을 조금 뽑아서 방울 색으로 씀
     let pal=[t.c1,`color-mix(in oklab,${t.c1} 70%,#fff)`];
     try{const im=em.querySelector('img');if(im&&im.complete){const c=document.createElement('canvas');c.width=c.height=6;const x=c.getContext('2d');x.drawImage(im,0,0,6,6);const d=x.getImageData(0,0,6,6).data;for(let k=0;k<36;k++)if(d[k*4+3]>80)pal.push(`rgb(${d[k*4]},${d[k*4+1]},${d[k*4+2]})`)}}catch(e){}
-    const vis=[...app.querySelectorAll('main .card')].map(el=>({el,r:el.getBoundingClientRect()})).filter(o=>o.r.width>40&&o.r.height>24&&o.r.bottom>ar.top+40&&o.r.top<ar.bottom-90&&o.r.right>ar.left&&o.r.left<ar.right).slice(0,12);
+    // 화면의 모든 UI(카드·버튼·탭·아이콘)를 흡수 대상으로
+    const sel='main .card, main .btn, main .pill, main .seg button, .tabs button, .top .ic, main .more';
+    const vis=[...app.querySelectorAll(sel)].map(el=>({el,r:el.getBoundingClientRect()})).filter(o=>o.r.width>14&&o.r.height>14&&o.r.bottom>ar.top+30&&o.r.top<ar.bottom&&o.r.right>ar.left&&o.r.left<ar.right).slice(0,30);
     const tg=vis.length?vis:[{r:{left:ar.left+20,top:ar.top+120,width:ar.width-40,height:ar.height-260}}];
-    // 로고가 녹아내림: 흐려지며 아래로 처지고 사라짐
+    // 로고가 빨려 나가며 줄어듦
     em.getAnimations().forEach(a=>a.cancel());
-    em.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'translateY(4px) scale(1.06,.94)',filter:'blur(3px)',opacity:.95,offset:.35},{transform:'translateY(14px) scale(.9,.7)',filter:'blur(14px)',opacity:0}],{duration:700,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
-    // 녹은 방울이 흘러나와 카드로 스며듦
-    const hits=tg.map(()=>[]);const frag=document.createDocumentFragment();const NB=34;
-    for(let n=0;n<NB;n++){
-      const ti=n%tg.length,tr=tg[ti].r,tx=tr.left-ar.left+tr.width*(.15+Math.random()*.7),ty=tr.top-ar.top+tr.height*(.2+Math.random()*.6);
-      const sx=er.left-ar.left+er.width*(.2+Math.random()*.6),sy=er.top-ar.top+er.height*(.25+Math.random()*.6),sz=10+Math.random()*16;
-      const col=pal[Math.floor(Math.random()*pal.length)];
-      const d=document.createElement('i');d.className='drop';Object.assign(d.style,{left:sx-sz/2+'px',top:sy-sz/2+'px',width:sz+'px',height:sz+'px',background:`radial-gradient(circle,${col} 0%,${col} 35%,transparent 72%)`});frag.appendChild(d);
-      const mx=(tx-sx)*.35+(Math.random()-.5)*60,my=Math.max(18,(ty-sy)*.15)+Math.random()*26; // 먼저 아래로 살짝 흘러내린 뒤 이동
-      const dl=Math.random()*220,du=950+Math.random()*350;
-      d.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${mx*.3}px,${my}px) scale(1.15)`,opacity:1,offset:.22},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(.8)`,opacity:.9,offset:.82},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(2.2)`,opacity:0}],{duration:du,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
-      hits[ti].push({x:tx-(tr.left-ar.left),y:ty-(tr.top-ar.top),at:dl+du*.82});
-    }
+    em.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'scale(.92)',filter:'blur(2px)',opacity:.9,offset:.3},{transform:'scale(.35)',filter:'blur(10px)',opacity:0}],{duration:620,easing:'cubic-bezier(.6,0,.9,.5)',fill:'forwards'});
+    // 물감 줄기가 각 UI로 빠르게 빨려 들어감
+    const frag=document.createDocumentFragment();
+    tg.forEach((o,ti)=>{const tr=o.r,cnt=tr.width*tr.height>9000?4:2;
+      for(let n=0;n<cnt;n++){
+        const tx=tr.left-ar.left+tr.width*(.2+Math.random()*.6),ty=tr.top-ar.top+tr.height*(.25+Math.random()*.5);
+        const sx=er.left-ar.left+er.width*(.25+Math.random()*.5),sy=er.top-ar.top+er.height*(.25+Math.random()*.5);
+        const dx=tx-sx,dy=ty-sy,ang=Math.atan2(dy,dx)*180/Math.PI,sz=8+Math.random()*8,col=pal[Math.floor(Math.random()*pal.length)];
+        const d=document.createElement('i');d.className='drop';Object.assign(d.style,{left:sx-sz/2+'px',top:sy-sz/2+'px',width:sz+'px',height:sz+'px',background:`radial-gradient(circle,${col} 0%,${col} 40%,transparent 75%)`});frag.appendChild(d);
+        const dl=Math.random()*140,du=480+Math.min(260,Math.hypot(dx,dy)*.4);
+        d.animate([{transform:`translate(0,0) rotate(${ang}deg) scale(.5,.5)`,opacity:0},{transform:`translate(${dx*.08}px,${dy*.08}px) rotate(${ang}deg) scale(1.2,.9)`,opacity:1,offset:.18},{transform:`translate(${dx*.92}px,${dy*.92}px) rotate(${ang}deg) scale(4,.45)`,opacity:.95,offset:.88},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg) scale(.6,.3)`,opacity:0}],{duration:du,delay:dl,easing:'cubic-bezier(.7,0,.85,.55)',fill:'both'});
+        if(n===0)o.hit={x:tx-(tr.left-ar.left),y:ty-(tr.top-ar.top),at:dl+du*.85};
+      }});
     fx.appendChild(frag);
-    // 방울이 닿은 자리에서 카드에 색이 번져 퍼짐
-    vis.forEach((o,n)=>{const r=o.r,cs=getComputedStyle(o.el),h=hits[n][0]||{x:r.width/2,y:r.height/2,at:700};
+    // 빨려 든 자리에서 UI마다 색이 스며들며 퍼짐
+    vis.forEach(o=>{const r=o.r,cs=getComputedStyle(o.el),h=o.hit||{x:r.width/2,y:r.height/2,at:500},R=Math.hypot(r.width,r.height);
       const f=document.createElement('div');f.className='cfill';
-      Object.assign(f.style,{left:r.left-ar.left+'px',top:r.top-ar.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius,background:`radial-gradient(circle at ${h.x}px ${h.y}px,color-mix(in oklab,${t.c1} 80%,transparent),color-mix(in oklab,${t.c1} 35%,transparent) 60%,transparent 100%)`});fx.appendChild(f);
-      f.animate([{clipPath:`circle(0px at ${h.x}px ${h.y}px)`,opacity:.9},{clipPath:`circle(${Math.hypot(r.width,r.height)}px at ${h.x}px ${h.y}px)`,opacity:.85,offset:.55},{clipPath:`circle(${Math.hypot(r.width,r.height)}px at ${h.x}px ${h.y}px)`,opacity:0}],{duration:1000,delay:h.at-60,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'})});
-    setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},900);
+      Object.assign(f.style,{left:r.left-ar.left+'px',top:r.top-ar.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius,background:`radial-gradient(circle at ${h.x}px ${h.y}px,color-mix(in oklab,${t.c1} 85%,transparent),color-mix(in oklab,${t.c1} 40%,transparent) 65%,transparent 100%)`});fx.appendChild(f);
+      f.animate([{clipPath:`circle(0px at ${h.x}px ${h.y}px)`,opacity:1},{clipPath:`circle(${R}px at ${h.x}px ${h.y}px)`,opacity:.9,offset:.5},{clipPath:`circle(${R}px at ${h.x}px ${h.y}px)`,opacity:0}],{duration:760,delay:h.at-30,easing:'cubic-bezier(.2,0,.2,1)',fill:'both'})});
+    setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},700);
   },BURST);
-  setTimeout(()=>fx.remove(),BURST+2300);
+  setTimeout(()=>fx.remove(),BURST+1900);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }

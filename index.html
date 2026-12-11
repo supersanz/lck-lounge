@@ -762,7 +762,7 @@ const V={
   let body;
   if(gseg==='bracket'){
    const tm=(id,s,win)=>`<div class="bt ${win?'win':''}">${badge(byId[id],22)}${byId[id].name}<span class="sc">${s==='-'?'–':s}${win?'<em>승</em>':''}</span></div>`;
-   body=`<p class="lead">2026 LCK 플레이오프 · 정규 시즌 상위 6팀이 토너먼트로 우승팀을 가려요</p><div class="howto card"><span><b>읽는 법</b> 왼쪽 → 오른쪽으로 진행돼요. 이긴 팀(<b>흰 글씨 + 승</b>)이 다음 칸으로 올라가요.</span><span>숫자는 이긴 세트 수예요. 5판 중 3판을 먼저 이기면 승리.</span></div><div class="bracket">
+   body=`<p class="lead">2026 LCK 플레이오프 · 정규 시즌 상위 6팀이 토너먼트로 우승팀을 가려요</p><div class="howto card"><span><b>읽는 법</b> 왼쪽 → 오른쪽으로 진행돼요.<br>이긴 팀(<b>흰 글씨 + 승</b>)이 다음 칸으로 올라가요.</span><span>숫자는 이긴 세트 수예요. 5판 중 3판을 먼저 이기면 승리.</span></div><div class="bracket">
    <div class="rnd"><h3>1라운드<small>3~6위</small></h3><div class="card bm">${tm('hle',3,1)}${tm('bfx',1)}</div><div class="card bm">${tm('dk',2)}${tm('kt',3,1)}</div></div>
    <div class="rnd"><h3>4강<small>1·2위 합류</small></h3><div class="card bm">${tm('gen',3,1)}${tm('kt',0)}</div><div class="card bm">${tm('t1',3,1)}${tm('hle',2)}</div></div>
    <div class="rnd"><h3>결승<small>2월 14일</small></h3><div class="card bm final">${tm('gen','-')}${tm('t1','-')}</div></div></div>

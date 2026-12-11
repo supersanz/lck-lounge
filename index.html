@@ -46,16 +46,6 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx .tx b{display:block;font:800 var(--n4)/1 var(--num)}
 .fx .tx span{font-size:var(--f3);font-weight:700;opacity:.9}
 .fx i{position:absolute;left:50%;top:45%;width:10px;height:16px;border-radius:3px}
-.fx3{position:absolute;inset:0;z-index:55;pointer-events:none;overflow:hidden}
-.fx3 .fxp{position:absolute;top:-12%;bottom:-12%;left:-30%;width:160%;transform:translateX(-115%) skewX(-14deg)}
-.fx3 .s0{background:rgba(255,255,255,.92)}
-.fx3 .s1{background:color-mix(in oklab,var(--b) 80%,#000)}
-.fx3 .s2{background:linear-gradient(120deg,color-mix(in oklab,var(--a) 82%,#fff) 0%,var(--a) 45%,color-mix(in oklab,var(--a) 60%,#000) 100%)}
-.fx3 .em{position:absolute;left:50%;top:40%;width:104px;height:104px;margin:-52px 0 0 -52px}
-.fx3 .em .badge{border-radius:30px!important;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px -16px rgba(0,0,0,.6)!important}
-.fx3 .tx{position:absolute;left:0;right:0;top:calc(40% + 68px);display:grid;justify-items:center;gap:6px;text-align:center;color:var(--t)}
-.fx3 .tx b{font:800 42px/1 var(--num);letter-spacing:.01em}
-.fx3 .tx span{font:600 var(--f2)/1.2 Pretendard;opacity:.85}
 .fx2{position:absolute;inset:0;z-index:55;pointer-events:none;overflow:hidden}
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
@@ -537,24 +527,29 @@ function setFav(id,ev){
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
   closeSheet();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render();toast(`${t.name} 응원 테마로 바뀌었어요`)},50);return}
-  // 연출: 팀 색 판이 왼쪽에서 촤라락 겹쳐 들어옴 → 로고·팀 이름 → 판이 오른쪽으로 빠지며 새 팀 색 앱이 드러남
-  const fx=document.createElement('div');fx.className='fx3';fx.style.cssText=`--a:${t.c1};--b:${t.c2};--t:${t.tn}`;
-  fx.innerHTML=`<div class="fxp s0"></div><div class="fxp s1"></div><div class="fxp s2"></div><div class="em">${badge(t,104)}</div><div class="tx"><b>${t.name}</b><span>${t.ko}</span></div>`;
+  // 연출: 조명이 꺼짐 → 양쪽 스포트라이트가 가운데로 모임 → 엠블럼 등장 + 빛의 파동 → 팀 이름 → 팀 색으로 물듦
+  const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
+  fx.innerHTML=`<div class="dim"></div>
+   <div class="em">${badge(t,112)}</div>
+   <div class="tx"><b>${t.name}</b><span>${t.ko}</span><em>응원을 시작해요</em></div>`;
   app.appendChild(fx);
-  const ez='cubic-bezier(.7,0,.2,1)';
-  fx.querySelectorAll('.fxp').forEach((el,k)=>{
-    el.animate([{transform:'translateX(-115%) skewX(-14deg)'},{transform:'translateX(0) skewX(-14deg)'}],{duration:440,delay:k*70,easing:ez,fill:'both'});
-    el.animate([{transform:'translateX(0) skewX(-14deg)'},{transform:'translateX(115%) skewX(-14deg)'}],{duration:480,delay:1080+(2-k)*70,easing:ez,fill:'forwards'});
-  });
-  const em=fx.querySelector('.em'),tx=fx.querySelector('.tx');
-  em.animate([{transform:'scale(.72)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,delay:380,easing:'cubic-bezier(.2,1.2,.3,1)',fill:'both'});
-  tx.animate([{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:360,delay:500,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-  [em,tx].forEach(el=>el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(60px)',opacity:0}],{duration:320,delay:1040,easing:'cubic-bezier(.6,0,.8,.4)',fill:'forwards'}));
-  setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},600);
-  setTimeout(()=>fx.remove(),1800);
-  setTimeout(()=>toast(`${t.name} 응원 테마로 바뀌었어요`),1650);
+  const A=(sel,k,o)=>{const el=typeof sel==='string'?fx.querySelector(sel):sel;return el.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...o})};
+  A('.dim',[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2200,easing:'ease-in-out'});
+  A('.em',[{transform:'scale(.6) translateY(16px)',opacity:0,filter:'blur(12px) brightness(2)'},{transform:'scale(1.04)',opacity:1,filter:'blur(0) brightness(1.2)',offset:.35},{transform:'scale(1)',opacity:1,filter:'none',offset:.78},{transform:'scale(.96) translateY(-6px)',opacity:0}],{duration:1900,delay:380});
+  A('.tx b',[{clipPath:'inset(0 100% 0 0)',transform:'translateY(6px)'},{clipPath:'inset(0 0 0 0)',transform:'none',offset:.35},{clipPath:'inset(0 0 0 0)',offset:.8},{clipPath:'inset(0 0 0 0)',opacity:0}],{duration:1700,delay:620});
+  A('.tx span',[{opacity:0,transform:'translateY(8px)'},{opacity:.85,transform:'none',offset:.3},{opacity:.85,offset:.8},{opacity:0}],{duration:1500,delay:800});
+  A('.tx em',[{opacity:0,letterSpacing:'.4em'},{opacity:1,letterSpacing:'.12em',offset:.35},{opacity:1,offset:.8},{opacity:0}],{duration:1500,delay:860});
+  // 가운데에서 팀 색이 부드럽게 퍼지며 앱이 물듦
+  const ar=app.getBoundingClientRect(),R2=Math.hypot(ar.width,ar.height)/2+40,w=document.createElement('div');w.className='wipe';
+  Object.assign(w.style,{left:ar.width/2-R2+'px',top:ar.height*.42-R2+'px',width:R2*2+'px',height:R2*2+'px',background:`radial-gradient(circle,${t.c1}cc,${t.c2}aa 55%,transparent 72%)`});
+  app.appendChild(w);
+  w.animate([{transform:'scale(0)',opacity:0},{transform:'scale(.6)',opacity:.9,offset:.4},{transform:'scale(1.15)',opacity:0}],{duration:1500,delay:900,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'}).onfinish=()=>w.remove();
+  setTimeout(()=>fx.remove(),2500);
+  setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},1150);
+  app.animate([{transform:'scale(1)'},{transform:'scale(.99)'},{transform:'scale(1)'}],{duration:600,delay:1100,easing:'ease-out'});
+  setTimeout(()=>toast(`${t.name} 응원 테마로 바뀌었어요`),2300);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
-  if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2100);
+  if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2900);
 }
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1800)}
 const cartN=()=>cart.reduce((s,c)=>s+c.q,0);

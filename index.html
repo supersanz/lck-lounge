@@ -50,6 +50,7 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
+.fx2 .dim.soft{background:rgba(0,0,0,.45)}
 .fx2 .flood{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--a) 90%,#fff),var(--a) 35%,var(--b) 100%);clip-path:circle(0% at 50% 42%)}
 .fx2 .glow{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--a) 85%,#fff) 0%,color-mix(in oklab,var(--a) 50%,transparent) 30%,transparent 65%);mix-blend-mode:screen}
 .fx2 .ring{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid color-mix(in oklab,var(--a) 70%,#fff);box-shadow:0 0 24px var(--a),inset 0 0 18px var(--a)}
@@ -528,16 +529,15 @@ function setFav(id,ev){
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
   closeSheet();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render()},50);return}
-  // 연출: 로고가 딱 뜸 → 로고가 커지며 화면에 스며듦 → 가운데서 팀 색이 원형으로 촤라락 퍼지며 앱 색이 바뀜
+  // 연출: 로고가 딱 뜸 → 로고가 커지며 흐려져 화면에 녹아듦 → 그 사이 앱 색이 제자리에서 팀 색으로 물듦(덮개 없음)
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
-  fx.innerHTML=`<div class="dim"></div><div class="flood"></div><div class="em">${badge(t,112)}</div>`;
+  fx.innerHTML=`<div class="dim soft"></div><div class="em">${badge(t,112)}</div>`;
   app.appendChild(fx);
   const A=(sel,k,o)=>fx.querySelector(sel).animate(k,{fill:'both',...o});
-  A('.dim',[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],{duration:1500,easing:'ease-in-out'});
-  A('.em',[{transform:'scale(.82)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.32},{transform:'scale(1)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1,offset:.62},{transform:'scale(5)',opacity:0,filter:'blur(6px)'}],{duration:1150,easing:'cubic-bezier(.5,0,.3,1)'});
-  A('.flood',[{clipPath:'circle(0% at 50% 42%)',opacity:1},{clipPath:'circle(150% at 50% 42%)',opacity:1,offset:.55},{clipPath:'circle(150% at 50% 42%)',opacity:0}],{duration:1000,delay:700,easing:'cubic-bezier(.6,0,.2,1)'});
-  setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},1260);
-  setTimeout(()=>fx.remove(),1800);
+  A('.dim',[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.45},{opacity:0}],{duration:1400,easing:'ease-in-out'});
+  A('.em',[{transform:'scale(.84)',opacity:0},{transform:'scale(1.03)',opacity:1,offset:.22},{transform:'scale(1)',opacity:1,offset:.35},{transform:'scale(1)',opacity:1,filter:'blur(0)',offset:.45},{transform:'scale(2.6)',opacity:0,filter:'blur(14px)'}],{duration:1500,easing:'cubic-bezier(.4,0,.2,1)'});
+  setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},680);
+  setTimeout(()=>fx.remove(),1600);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }

@@ -37,19 +37,22 @@ module.exports = async (req, res) => {
       return res.status(200).json(rows);
     }
     out.rows = rows.length;
-    // 정규 시즌 순위표만 사용 (컵·플레이오프·로드 투 MSI 제외)
-    const reg = rows.filter((r) => /Season/.test(r.OverviewPage) && !/Cup|Playoffs|Road|Play-In/i.test(r.OverviewPage));
-    for (const r of reg) {
+    // 정규 시즌: 'Rounds 3-4'(1~4라운드 누적 전적, 그룹 안 순위)가 있으면 그것을, 없으면 'Rounds 1-2'를 쓴다.
+    // 3~4라운드는 1~2라운드 상위 5팀(레전드 그룹)과 하위 5팀(라이즈 그룹)으로 나뉘므로 라이즈 그룹은 순위에 5를 더한다.
+    const r12 = rows.filter((r) => /Rounds 1-2$/.test(r.OverviewPage));
+    const r34 = rows.filter((r) => /Rounds 3-4$/.test(r.OverviewPage));
+    const top5 = new Set(r12.filter((r) => parseInt(r.Place, 10) <= 5).map((r) => teamId(r.Team)));
+    const use = r34.length ? r34 : r12;
+    out.stage = r34.length ? '정규 시즌 최종' : r12.length ? '정규 시즌 1~2라운드' : '';
+    for (const r of use) {
       const id = teamId(r.Team);
       if (!id) continue;
-      const cur = out.teams[id] || { w: 0, l: 0, gw: 0, gl: 0, place: null };
-      cur.w += Number(r.WinSeries) || 0;
-      cur.l += Number(r.LossSeries) || 0;
-      cur.gw += Number(r.WinGames) || 0;
-      cur.gl += Number(r.LossGames) || 0;
-      const p = parseInt(r.Place, 10);
-      if (p) cur.place = p;
-      out.teams[id] = cur;
+      const p = parseInt(r.Place, 10) || null;
+      out.teams[id] = {
+        w: Number(r.WinSeries) || 0, l: Number(r.LossSeries) || 0,
+        gw: Number(r.WinGames) || 0, gl: Number(r.LossGames) || 0,
+        place: p && r34.length && !top5.has(id) ? p + 5 : p,
+      };
     }
     out.ok = Object.keys(out.teams).length > 0;
   } catch (e) {

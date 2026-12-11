@@ -165,7 +165,7 @@ button.card:active{transform:scale(.98)}
 .dhead h1{margin:0;font:800 var(--n4)/1 var(--num);letter-spacing:0}
 .dhead p{margin:6px 0 0;opacity:.85;font-size:var(--f2)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.stat{padding:12px;text-align:center}
+.stat{padding:14px 8px;text-align:center;display:grid;align-content:center;justify-items:center;gap:4px;min-height:84px}
 .stat b{display:block;font:800 var(--n2)/1.2 var(--num);margin-bottom:2px}
 .stat span{font-size:var(--f1);color:var(--sub)}
 .roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -268,6 +268,7 @@ button.card:active{transform:scale(.98)}
 .pl .ph{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(90% 80% at 50% 25%,color-mix(in oklab,var(--t1) 45%,#1b1b22),#111116);display:block}
 .pl img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
 .pl b{font:800 var(--n1)/1 var(--num)}
+.stnote{text-align:left;margin-top:8px;font-size:var(--f1)}
 .fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:var(--f2);font-weight:700;color:var(--sub);white-space:nowrap}
@@ -460,13 +461,17 @@ function setFav(id,ev){
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1800)}
 const cartN=()=>cart.reduce((s,c)=>s+c.q,0);
 const topbar=(title)=>`<div class="top">${title}<div class="acts">${view==='shop'?`<button class="ic" data-cart aria-label="장바구니">${svg(I.cart)}${cartN()?`<span class="cnt">${cartN()}</span>`:''}</button>`:''}<button data-go="my" aria-label="MY">${fav?badge(byId[fav],40):`<span class="ic">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</span>`}</button></div></div>`;
-function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span><span class="nm">${t.name}</span><br><span class="ko">${pick?t.ko:`${RANK[i]}위 · ${WIN[i]}승 ${10-WIN[i]}패`}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
+function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span><span class="nm">${t.name}</span><br><span class="ko">${pick?t.ko:recTxt(t.id)}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
 function matchRow(m,showDay){
   const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav);
   if(m.live)return `<button class="card match live-row" data-livesheet><span class="time">${m.time}${showDay?`<small>1.${DAYS[m.day].n} (${DAYS[m.day].d})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox"><i class="lvs" data-lv="sets">${LV.sets[0]} : ${LV.sets[1]}</i><small>세트 스코어</small></span>${b.name}${badge(b,30)}</span><span class="res"><span class="live">LIVE</span>${chev}</span><span class="lvline"><span>지금 <b data-lv="game">${LV.game}세트</b> 진행 중 · 경기 시간 <b data-lv="clock">${clock()}</b></span><span data-lv="lead">${leadTxt()}</span></span><span class="hint">눌러서 실시간 기록 보기 · 3판 중 2판 먼저 이기면 승리</span></button>`;
   return `<button class="card match ${mine?'mine':''}" style="--ma:${a.c1};--mb:${b.c1}" data-team="${mine?fav:m.a}"><span class="time">${m.time}${showDay?`<small>1.${DAYS[m.day].n} (${DAYS[m.day].d})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox"><i>vs</i><small>경기 예정</small></span>${b.name}${badge(b,30)}</span><span class="res">${mine?'<span class="pill">내 팀</span>':''}${chev}</span></button>`;
 }
 let REAL={updatedAt:'2026-12-11T09:50:00+09:00',status:'offseason',headline:'2027 시즌 준비 중 · LCK컵 일정 발표 전',matches:[],events:[{date:'2026-12-16',title:'2026 LCK 어워드',place:'서울 치지직 롤파크',note:'올해의 선수·포지션별 올해의 선수 시상'}]};
+let STAND=null;
+const rec=id=>{const x=STAND&&STAND.teams&&STAND.teams[id];return x?{w:x.w,l:x.l,place:x.place,diff:x.gw-x.gl}:null};
+const recTxt=id=>{const r=rec(id);return r?`${r.place?r.place+'위 · ':''}${r.w}승 ${r.l}패`:'성적 불러오는 중'};
+async function loadStand(){try{const r=await fetch('/api/standings');if(!r.ok)return;const d=await r.json();if(d&&d.ok){STAND=d;if(!app.querySelector('.sheet'))render()}}catch(e){}}
 const ROSTER={"bfx": [{"n": "Clear", "img": "players/bfx/clear.webp"}, {"n": "Daystar", "img": "players/bfx/daystar.webp"}, {"n": "Diable", "img": "players/bfx/diable.webp"}, {"n": "Kellin", "img": "players/bfx/kellin.webp"}, {"n": "Raptor", "img": "players/bfx/raptor.webp"}, {"n": "Taeyoon", "img": "players/bfx/taeyoon.webp"}, {"n": "VicLa", "img": "players/bfx/vicla.webp"}], "drx": [{"n": "Aiming", "img": "players/drx/aiming.webp"}, {"n": "Andil", "img": "players/drx/andil.webp"}, {"n": "Frog", "img": "players/drx/frog.webp"}, {"n": "Jiwoo", "img": "players/drx/jiwoo.webp"}, {"n": "LazyFeel", "img": "players/drx/lazyfeel.webp"}, {"n": "Minous", "img": "players/drx/minous.webp"}, {"n": "Rich", "img": "players/drx/rich.webp"}, {"n": "Ucal", "img": "players/drx/ucal.webp"}, {"n": "Willer", "img": "players/drx/willer.webp"}], "kt": [{"n": "Bdd", "img": "players/kt/bdd.webp"}, {"n": "Cuzz", "img": "players/kt/cuzz.webp"}, {"n": "Ghost", "img": "players/kt/ghost.webp"}, {"n": "PerfecT", "img": "players/kt/perfect.webp"}, {"n": "Pollu", "img": "players/kt/pollu.webp"}], "gen": [{"n": "Canyon", "img": "players/gen/canyon.webp"}, {"n": "Chovy", "img": "players/gen/chovy.webp"}, {"n": "Duro", "img": "players/gen/duro.webp"}, {"n": "Kiin", "img": "players/gen/kiin.webp"}, {"n": "Ruler", "img": "players/gen/ruler.webp"}], "dk": [{"n": "Career", "img": "players/dk/career.webp"}, {"n": "Lucid", "img": "players/dk/lucid.webp"}, {"n": "ShowMaker", "img": "players/dk/showmaker.webp"}, {"n": "Siwoo", "img": "players/dk/siwoo.webp"}, {"n": "Smash", "img": "players/dk/smash.webp"}], "bro": [{"n": "Casting", "img": "players/bro/casting.webp"}, {"n": "GIDEON", "img": "players/bro/gideon.webp"}, {"n": "Namgung", "img": "players/bro/namgung.webp"}, {"n": "Roamer", "img": "players/bro/roamer.webp"}, {"n": "Teddy", "img": "players/bro/teddy.webp"}], "dnf": [{"n": "Clozer", "img": "players/dnf/clozer.webp"}, {"n": "DDoiV", "img": "players/dnf/ddoiv.webp"}, {"n": "deokdam", "img": "players/dnf/deokdam.webp"}, {"n": "DuDu", "img": "players/dnf/dudu.webp"}, {"n": "Enosh", "img": "players/dnf/enosh.webp"}, {"n": "Life", "img": "players/dnf/life.webp"}, {"n": "Peter", "img": "players/dnf/peter.webp"}, {"n": "Pyosik", "img": "players/dnf/pyosik.webp"}, {"n": "Quantum", "img": "players/dnf/quantum.webp"}], "hle": [{"n": "Delight", "img": "players/hle/delight.webp"}, {"n": "Gumayusi", "img": "players/hle/gumayusi.webp"}, {"n": "Kanavi", "img": "players/hle/kanavi.webp"}, {"n": "Zeka", "img": "players/hle/zeka.webp"}, {"n": "Zeus", "img": "players/hle/zeus.webp"}], "ns": [{"n": "Diable", "img": "players/ns/diable.webp"}, {"n": "Kingen", "img": "players/ns/kingen.webp"}, {"n": "Lehends", "img": "players/ns/lehends.webp"}, {"n": "Scout", "img": "players/ns/scout.webp"}, {"n": "Sponge", "img": "players/ns/sponge.webp"}], "t1": [{"n": "Doran", "img": "players/t1/doran.webp"}, {"n": "Faker", "img": "players/t1/faker.webp"}, {"n": "Keria", "img": "players/t1/keria.webp"}, {"n": "Oner", "img": "players/t1/oner.webp"}, {"n": "Peyz", "img": "players/t1/peyz.webp"}]};
 const WD=['일','월','화','수','목','금','토'];
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -577,7 +582,7 @@ const V={
   <h1 style="font-size:var(--f5);margin:6px 0 16px;letter-spacing:-.02em;line-height:1.25">${t?`오늘도 <span class="num" style="font-size:var(--n3)">${t.name}</span>와 함께`:'LCK 10팀을 한 곳에서'}</h1>
   ${heroH}
   <div class="sec"><h2>LCK 10팀<small>팀을 누르면 팀 정보가 열려요</small></h2><span class="acts"><button class="arw" data-scroll="-1" aria-label="이전 팀">‹</button><button class="arw" data-scroll="1" aria-label="다음 팀">›</button><button class="more" data-go="teams">전체 ${chev}</button></span></div>
-  <div class="row">${T.map((x,i)=>`<button class="card chip2" style="${vars(x)}" data-team="${x.id}">${badge(x,48)}<span class="ct"><b>${x.name}</b><span>${x.ko}</span><small>${RANK[i]}위 · ${WIN[i]}승 ${10-WIN[i]}패</small></span><span class="cv">›</span></button>`).join('')}</div>
+  <div class="row">${T.map((x,i)=>`<button class="card chip2" style="${vars(x)}" data-team="${x.id}">${badge(x,48)}<span class="ct"><b>${x.name}</b><span>${x.ko}</span><small>${recTxt(x.id)}</small></span><span class="cv">›</span></button>`).join('')}</div>
   <div class="sec"><h2>팬존<small>투표하고 팬미팅에 응모해요</small></h2><button class="more" data-go="fan">더 보기 ${chev}</button></div>
   <div class="promo"><button class="card" data-fan="vote"><span><b>최애 팀 투표</b><span>지금 1위는 T1</span></span><span class="go"><span class="pill">진행 중</span>›</span></button><button class="card" data-fan="meet"><span><b>팬미팅 응모</b><span>${MEET.length}개 일정 오픈</span></span><span class="go"><span class="pill">응모하기</span>›</span></button></div>
   <div class="sec"><h2>오늘 경기<small>실제 LCK 일정이에요 · LIVE는 지금 하는 경기</small></h2><button class="more" data-go="games">일정 ${chev}</button></div>
@@ -587,9 +592,10 @@ const V={
  teams:()=>`${topbar('<h1>팀</h1>')}<p class="lead">LCK 10개 팀 · 팀을 누르면 상세 정보가 열려요.</p>${teamGrid(false)}`,
  detail:()=>{
   const t=byId[detail],i=T.indexOf(t),isFav=fav===detail,ms=rMatches().filter(m=>(m.a===t.id||m.b===t.id)&&m.state!=='done').slice(0,5);
-  const form=['W','L','W','W','L','W','L','L','W'].slice(i%5,i%5+5),w=WIN[i];
+  const form=['W','L','W','W','L','W','L','L','W'].slice(i%5,i%5+5);
   return `<div class="dhead" style="${vars(t)}"><span class="wm">${logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="">`:t.name}</span><button class="back" data-back>‹ 뒤로</button><div class="big">${badge(t,76)}<div><h1>${t.name}</h1><p>${t.ko} · ${t.line}</p></div></div></div>
-  <div class="stats"><div class="card stat"><b>${w}승 ${10-w}패</b><span>이번 시즌 성적</span></div><div class="card stat"><b>${RANK[i]}위</b><span>10팀 중 순위</span></div><div class="card stat"><b>${w*2-10>0?'+':''}${w*2-10}</b><span>세트 득실<br><small>이긴 세트 − 진 세트</small></span></div></div>
+  ${(()=>{const r=rec(t.id);return r?`<div class="stats"><div class="card stat"><b>${r.w}승 ${r.l}패</b><span>정규 시즌 성적</span></div><div class="card stat"><b>${r.place?r.place+'위':'–'}</b><span>정규 시즌 순위</span></div><div class="card stat"><b>${r.diff>0?'+':''}${r.diff}</b><span>세트 득실</span></div></div>
+  <p class="note stnote">${esc(STAND.season)} ${esc(STAND.stage||'정규 시즌')} 기준 · 세트 득실 = 이긴 세트 − 진 세트</p>`:`<div class="stats"><div class="card stat"><b>–</b><span>정규 시즌 성적</span></div><div class="card stat"><b>–</b><span>정규 시즌 순위</span></div><div class="card stat"><b>–</b><span>세트 득실</span></div></div><p class="note stnote">성적을 불러오는 중이에요</p>`})()}
   <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
   <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div><div class="form" style="${vars(t)}">${form.map(r=>`<span class="${r==='W'?'w':''}">${r==='W'?'승':'패'}</span>`).join('')}</div>
   <div class="sec"><h2>선수단<small>2026 시즌 기준 · 롤은 5명이 한 팀으로 싸워요</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
@@ -733,7 +739,7 @@ app.addEventListener('click',e=>{
   if(d.rmlogo){delete LOGO[d.rmlogo];saveLogos();render();return logoSheet()}
 });
 async function loadReal(){try{const r=await fetch('/api/schedule',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&typeof d==='object'){REAL={...d,matches:Array.isArray(d.matches)?d.matches:[],events:Array.isArray(d.events)?d.events:[]};if(!app.querySelector('.sheet'))render()}}catch(e){}}
-loadReal();setInterval(loadReal,10*60*1000);
+loadReal();setInterval(loadReal,10*60*1000);loadStand();
 if(fav){paint(byId[fav]);view='home'}else view='onboard';
 render();
 }

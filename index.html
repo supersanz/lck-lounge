@@ -51,6 +51,7 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
+.fitring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:12px;border:2px solid var(--c1);pointer-events:none}
 .fx2 .spreadpage *,.fx2 .spreadpage *::before,.fx2 .spreadpage *::after{animation:none!important;transition:none!important}
 .fx2 .spreadpage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 260px));mask-image:radial-gradient(circle at var(--sx) var(--sy),transparent var(--rr),#000 calc(var(--rr) + 260px))}
 .fx2 .sweeppage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
@@ -558,7 +559,12 @@ function setFav(id,ev){
     if(tgt){const r=tgt.getBoundingClientRect();tx=r.left-ar.left+r.width/2;ty=r.top-ar.top+r.height/2;sc=r.width/er.width}
     const cx=er.left-ar.left+er.width/2,cy=er.top-ar.top+er.height/2;
     em.getAnimations().forEach(a=>a.cancel());
-    const fly=em.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(tx-cx)*.45}px,${(ty-cy)*.45-30}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${tx-cx}px,${ty-cy}px) scale(${sc})`}],{duration:440,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'});
+    // 부드러운 곡선(베지어)으로 날아가고, 도착 직전 살짝 커졌다가 자리에 맞춰 끼워짐
+    const dx=tx-cx,dy=ty-cy,qx=dx*.15,qy=dy*.85-40,K=[];
+    for(let k=0;k<=10;k++){const u=k/10,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,bx=2*(1-e)*e*qx+e*e*dx,by=2*(1-e)*e*qy+e*e*dy,s1=1+(sc*1.1-1)*e,rot=Math.sin(Math.PI*e)*-7;K.push({transform:`translate(${bx}px,${by}px) rotate(${rot}deg) scale(${s1})`,offset:u})}
+    const fly=em.animate(K,{duration:620,easing:'linear',fill:'forwards'});
+    // 작은 로고가 받을 준비: 살짝 커지며 흐려짐
+    if(tgt)tgt.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1)',opacity:1,offset:.6},{transform:'scale(1.14)',opacity:.35}],{duration:620,easing:'ease-in',fill:'forwards'});
     dim.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in',fill:'forwards'});
     fly.onfinish=()=>{
       // 이전 팀 색 화면을 위에 한 장 덮고, 내 팀 아이콘 자리부터 구멍이 넓어지며 새 색이 드러남
@@ -573,9 +579,10 @@ function setFav(id,ev){
       fx.querySelector('.dim')&&fx.querySelector('.dim').remove();fx.insertBefore(page,em);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
       const R=Math.hypot(Math.max(tx,ar.width-tx),Math.max(ty,ar.height-ty))+80;
       page.animate([{'--rr':'0px'},{'--rr':R+'px'}],{duration:620,delay:120,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'});
-      em.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+      em.style.opacity='0';
       const nt=app.querySelector('.top [data-go="my"] .badge');
-      if(nt)nt.animate([{transform:'scale(1.25)'},{transform:'scale(.94)',offset:.5},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+      if(nt)nt.animate([{transform:'scale(1.1)'},{transform:'scale(.92)',offset:.38},{transform:'scale(1.03)',offset:.7},{transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.3,0,.3,1)'});
+      if(nt){const rg=document.createElement('span');rg.className='fitring';nt.parentElement.style.position='relative';nt.parentElement.appendChild(rg);rg.animate([{transform:'scale(.9)',opacity:.9},{transform:'scale(1.7)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>rg.remove()}
       setTimeout(()=>fx.remove(),800);
     };
   },460);

@@ -529,15 +529,13 @@ function setFav(id,ev){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render();toast(`${t.name} 응원 테마로 바뀌었어요`)},50);return}
   // 연출: 조명이 꺼짐 → 양쪽 스포트라이트가 가운데로 모임 → 엠블럼 등장 + 빛의 파동 → 팀 이름 → 팀 색으로 물듦
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
-  fx.innerHTML=`<div class="dim"></div><div class="beam l"></div><div class="beam r"></div><div class="glow"></div>
+  fx.innerHTML=`<div class="dim"></div><div class="glow"></div>
    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
    <div class="em">${badge(t,112)}</div>
    <div class="tx"><b>${t.name}</b><span>${t.ko}</span><em>응원을 시작해요</em></div><div class="flash"></div>`;
   app.appendChild(fx);
   const A=(sel,k,o)=>{const el=typeof sel==='string'?fx.querySelector(sel):sel;return el.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...o})};
   A('.dim',[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2200,easing:'ease-in-out'});
-  A('.beam.l',[{transform:'rotate(-38deg)',opacity:0},{transform:'rotate(-14deg)',opacity:.9,offset:.35},{transform:'rotate(-12deg)',opacity:.7,offset:.75},{opacity:0}],{duration:2000,delay:120});
-  A('.beam.r',[{transform:'rotate(38deg)',opacity:0},{transform:'rotate(14deg)',opacity:.9,offset:.35},{transform:'rotate(12deg)',opacity:.7,offset:.75},{opacity:0}],{duration:2000,delay:120});
   A('.glow',[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.4},{opacity:.8,offset:.75},{transform:'scale(1.3)',opacity:0}],{duration:1900,delay:300});
   A('.em',[{transform:'scale(.6) translateY(16px)',opacity:0,filter:'blur(12px) brightness(2)'},{transform:'scale(1.04)',opacity:1,filter:'blur(0) brightness(1.2)',offset:.35},{transform:'scale(1)',opacity:1,filter:'none',offset:.78},{transform:'scale(.96) translateY(-6px)',opacity:0}],{duration:1900,delay:380});
   fx.querySelectorAll('.ring').forEach((r,i)=>A(r,[{transform:'scale(.4)',opacity:0},{opacity:.9,offset:.15},{transform:'scale(3.2)',opacity:0}],{duration:1300,delay:620+i*180,easing:'cubic-bezier(.1,.6,.3,1)'}));

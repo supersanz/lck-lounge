@@ -102,7 +102,11 @@ button.card:active{transform:scale(.98)}
 .tcard::before{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--t1);opacity:.16;filter:blur(18px)}
 .tcard:active{transform:scale(.97)}
 .tcard .nm{font:800 var(--n2)/1 var(--num);letter-spacing:0}
-.tcard .ko{font-size:var(--f1);color:var(--sub)}
+.tcard .tx{display:grid;gap:6px;min-width:0;flex:1}
+.tcard .nm{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tcard .trk{font:700 11px/1 Pretendard;font-style:normal;letter-spacing:0;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink)}
+.tcard .ko{font-size:var(--f1);letter-spacing:-.03em;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+@media(max-width:380px){.tcard{gap:8px;padding:10px 8px 10px 10px}.tcard .badge{width:34px!important;height:34px!important;border-radius:10px!important}.tcard .nm{font-size:var(--n1)}.tcard .trk{padding:3px 5px;font-size:10px}.tcard .chev{font-size:var(--f3)}.tcard .ko{font-size:11px}}
 .tcard .chev{margin-left:auto;color:var(--sub);font-size:var(--f4);line-height:1}
 .tcard.fav{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1) inset}
 .btn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:54px;border-radius:16px;background:var(--c1);color:var(--on);font-size:var(--f3);font-weight:800;width:100%;transition:background .9s,transform .15s;box-shadow:0 10px 24px -10px var(--c1)}
@@ -539,7 +543,7 @@ function setFav(id,ev){
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1800)}
 const cartN=()=>cart.reduce((s,c)=>s+c.q,0);
 const topbar=(title)=>`<div class="top">${title}<div class="acts"><button class="ic help" data-tour aria-label="앱 사용법 보기">?</button>${view==='shop'?`<button class="ic" data-cart aria-label="장바구니">${svg(I.cart)}${cartN()?`<span class="cnt">${cartN()}</span>`:''}</button>`:''}<button data-go="my" aria-label="MY">${fav?badge(byId[fav],40):`<span class="ic">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</span>`}</button></div></div>`;
-function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span><span class="nm">${t.name}</span><br><span class="ko">${pick?t.ko:recTxt(t.id)}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
+function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span class="tx"><span class="nm">${t.name}${!pick&&rec(t.id)&&rec(t.id).place?`<em class="trk">${rec(t.id).place}위</em>`:''}</span><span class="ko">${pick?t.ko:(rec(t.id)?`${rec(t.id).w}승 ${rec(t.id).l}패`:'불러오는 중')}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
 function matchRow(m,showDay){
   const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav);
   if(m.live)return `<button class="card match live-row" data-livesheet><span class="time">${m.time}${showDay?`<small>1.${DAYS[m.day].n} (${DAYS[m.day].d})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox"><i class="lvs" data-lv="sets">${LV.sets[0]} : ${LV.sets[1]}</i><small>세트 스코어</small></span>${b.name}${badge(b,30)}</span><span class="res"><span class="live">LIVE</span>${chev}</span><span class="lvline"><span>지금 <b data-lv="game">${LV.game}세트</b> 진행 중 · 경기 시간 <b data-lv="clock">${clock()}</b></span><span data-lv="lead">${leadTxt()}</span></span><span class="hint">눌러서 실시간 기록 보기 · 3판 중 2판 먼저 이기면 승리</span></button>`;

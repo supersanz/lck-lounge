@@ -47,15 +47,15 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx .tx span{font-size:var(--f3);font-weight:700;opacity:.9}
 .fx i{position:absolute;left:50%;top:45%;width:10px;height:16px;border-radius:3px}
 .fx2{position:absolute;inset:0;z-index:55;pointer-events:none;overflow:hidden}
-.fx2 .dim{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 42%,rgba(0,0,0,.55),rgba(0,0,0,.92))}
+.fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
 .fx2 .glow{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--a) 85%,#fff) 0%,color-mix(in oklab,var(--a) 50%,transparent) 30%,transparent 65%);mix-blend-mode:screen}
 .fx2 .ring{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid color-mix(in oklab,var(--a) 70%,#fff);box-shadow:0 0 24px var(--a),inset 0 0 18px var(--a)}
 .fx2 .em{position:absolute;left:50%;top:42%;width:112px;height:112px;margin:-56px 0 0 -56px}
-.fx2 .em .badge{border-radius:34px!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 60px -6px var(--a),0 30px 60px -16px rgba(0,0,0,.9)!important}
+.fx2 .em .badge{border-radius:34px!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 30px 60px -16px rgba(0,0,0,.9)!important}
 .fx2 .tx{position:absolute;left:0;right:0;top:calc(42% + 78px);display:grid;justify-items:center;gap:6px;color:#fff;text-align:center}
-.fx2 .tx b{font:800 44px/1 var(--num);text-shadow:0 0 30px var(--a)}
+.fx2 .tx b{font:800 44px/1 var(--num)}
 .fx2 .tx span{font-size:var(--f2)}
 .fx2 .tx em{font-style:normal;font-size:var(--f1);font-weight:700;letter-spacing:.12em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
 .fx2 .flash{position:absolute;inset:0;background:#fff;mix-blend-mode:overlay}
@@ -529,20 +529,16 @@ function setFav(id,ev){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render();toast(`${t.name} 응원 테마로 바뀌었어요`)},50);return}
   // 연출: 조명이 꺼짐 → 양쪽 스포트라이트가 가운데로 모임 → 엠블럼 등장 + 빛의 파동 → 팀 이름 → 팀 색으로 물듦
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
-  fx.innerHTML=`<div class="dim"></div><div class="glow"></div>
-   <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  fx.innerHTML=`<div class="dim"></div>
    <div class="em">${badge(t,112)}</div>
-   <div class="tx"><b>${t.name}</b><span>${t.ko}</span><em>응원을 시작해요</em></div><div class="flash"></div>`;
+   <div class="tx"><b>${t.name}</b><span>${t.ko}</span><em>응원을 시작해요</em></div>`;
   app.appendChild(fx);
   const A=(sel,k,o)=>{const el=typeof sel==='string'?fx.querySelector(sel):sel;return el.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...o})};
   A('.dim',[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2200,easing:'ease-in-out'});
-  A('.glow',[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.4},{opacity:.8,offset:.75},{transform:'scale(1.3)',opacity:0}],{duration:1900,delay:300});
   A('.em',[{transform:'scale(.6) translateY(16px)',opacity:0,filter:'blur(12px) brightness(2)'},{transform:'scale(1.04)',opacity:1,filter:'blur(0) brightness(1.2)',offset:.35},{transform:'scale(1)',opacity:1,filter:'none',offset:.78},{transform:'scale(.96) translateY(-6px)',opacity:0}],{duration:1900,delay:380});
-  fx.querySelectorAll('.ring').forEach((r,i)=>A(r,[{transform:'scale(.4)',opacity:0},{opacity:.9,offset:.15},{transform:'scale(3.2)',opacity:0}],{duration:1300,delay:620+i*180,easing:'cubic-bezier(.1,.6,.3,1)'}));
   A('.tx b',[{clipPath:'inset(0 100% 0 0)',transform:'translateY(6px)'},{clipPath:'inset(0 0 0 0)',transform:'none',offset:.35},{clipPath:'inset(0 0 0 0)',offset:.8},{clipPath:'inset(0 0 0 0)',opacity:0}],{duration:1700,delay:620});
   A('.tx span',[{opacity:0,transform:'translateY(8px)'},{opacity:.85,transform:'none',offset:.3},{opacity:.85,offset:.8},{opacity:0}],{duration:1500,delay:800});
   A('.tx em',[{opacity:0,letterSpacing:'.4em'},{opacity:1,letterSpacing:'.12em',offset:.35},{opacity:1,offset:.8},{opacity:0}],{duration:1500,delay:860});
-  A('.flash',[{opacity:0},{opacity:.35,offset:.1},{opacity:0}],{duration:600,delay:620,easing:'ease-out'});
   // 가운데에서 팀 색이 부드럽게 퍼지며 앱이 물듦
   const ar=app.getBoundingClientRect(),R2=Math.hypot(ar.width,ar.height)/2+40,w=document.createElement('div');w.className='wipe';
   Object.assign(w.style,{left:ar.width/2-R2+'px',top:ar.height*.42-R2+'px',width:R2*2+'px',height:R2*2+'px',background:`radial-gradient(circle,${t.c1}cc,${t.c2}aa 55%,transparent 72%)`});

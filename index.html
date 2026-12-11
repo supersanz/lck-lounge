@@ -50,8 +50,8 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
-.fx2 .frag{position:absolute;border-radius:2px;will-change:transform}
-.fx2 .cfill{position:absolute;background:linear-gradient(100deg,color-mix(in oklab,var(--a) 75%,transparent),color-mix(in oklab,var(--a) 30%,transparent));mix-blend-mode:screen}
+.fx2 .drop{position:absolute;border-radius:50%;filter:blur(1.5px);mix-blend-mode:screen;will-change:transform}
+.fx2 .cfill{position:absolute;mix-blend-mode:screen}
 .fx2 .dim.soft{background:rgba(0,0,0,.45)}
 .fx2 .flood{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--a) 90%,#fff),var(--a) 35%,var(--b) 100%);clip-path:circle(0% at 50% 42%)}
 .fx2 .glow{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--a) 85%,#fff) 0%,color-mix(in oklab,var(--a) 50%,transparent) 30%,transparent 65%);mix-blend-mode:screen}
@@ -538,32 +538,38 @@ function setFav(id,ev){
   const A=(sel,k,o)=>fx.querySelector(sel).animate(k,{fill:'both',...o});
   A('.dim',[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.45},{opacity:0}],{duration:1700,easing:'ease-in-out'});
   A('.em',[{transform:'scale(.84)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.2,.3,1)'});
-  const BURST=620;
+  const BURST=640;
   setTimeout(()=>{
     const em=fx.querySelector('.em'),er=em.getBoundingClientRect(),ar=app.getBoundingClientRect();
-    const N=12,cell=er.width/N;let px=null;
-    try{const im=em.querySelector('img');if(im&&im.complete){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);px=x.getImageData(0,0,N,N).data}}catch(e){px=null}
-    // 화면에 보이는 카드·표를 목표로
-    const vis=[...app.querySelectorAll('main .card')].map(el=>({el,r:el.getBoundingClientRect()})).filter(o=>o.r.width>40&&o.r.height>24&&o.r.bottom>ar.top+40&&o.r.top<ar.bottom-90&&o.r.right>ar.left&&o.r.left<ar.right).slice(0,14);
+    // 로고 색을 조금 뽑아서 방울 색으로 씀
+    let pal=[t.c1,`color-mix(in oklab,${t.c1} 70%,#fff)`];
+    try{const im=em.querySelector('img');if(im&&im.complete){const c=document.createElement('canvas');c.width=c.height=6;const x=c.getContext('2d');x.drawImage(im,0,0,6,6);const d=x.getImageData(0,0,6,6).data;for(let k=0;k<36;k++)if(d[k*4+3]>80)pal.push(`rgb(${d[k*4]},${d[k*4+1]},${d[k*4+2]})`)}}catch(e){}
+    const vis=[...app.querySelectorAll('main .card')].map(el=>({el,r:el.getBoundingClientRect()})).filter(o=>o.r.width>40&&o.r.height>24&&o.r.bottom>ar.top+40&&o.r.top<ar.bottom-90&&o.r.right>ar.left&&o.r.left<ar.right).slice(0,12);
     const tg=vis.length?vis:[{r:{left:ar.left+20,top:ar.top+120,width:ar.width-40,height:ar.height-260}}];
-    em.getAnimations().forEach(a=>a.cancel());em.style.opacity='0';
-    const frag=document.createDocumentFragment();
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-      const k=(y*N+x)*4,col=px&&px[k+3]>50?`rgb(${px[k]},${px[k+1]},${px[k+2]})`:(Math.random()<.5?t.c1:`color-mix(in oklab,${t.c1} 60%,#fff)`);
-      const tr=tg[(x+y*3)%tg.length].r,tx=tr.left-ar.left+Math.random()*tr.width,ty=tr.top-ar.top+Math.random()*tr.height;
-      const sx=er.left-ar.left+x*cell,sy=er.top-ar.top+y*cell;
-      const d=document.createElement('i');d.className='frag';Object.assign(d.style,{left:sx+'px',top:sy+'px',width:cell+.6+'px',height:cell+.6+'px',background:col});frag.appendChild(d);
-      const dl=Math.random()*160+Math.hypot(x-N/2,y-N/2)*12;
-      d.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${(tx-sx)*.18+(Math.random()-.5)*40}px,${(ty-sy)*.18+(Math.random()-.5)*40}px) scale(1.1) rotate(${(Math.random()-.5)*90}deg)`,opacity:1,offset:.25},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(.35) rotate(${(Math.random()-.5)*180}deg)`,opacity:.95,offset:.92},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(0)`,opacity:0}],{duration:760+Math.random()*260,delay:dl,easing:'cubic-bezier(.5,0,.25,1)',fill:'both'});
+    // 로고가 녹아내림: 흐려지며 아래로 처지고 사라짐
+    em.getAnimations().forEach(a=>a.cancel());
+    em.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'translateY(4px) scale(1.06,.94)',filter:'blur(3px)',opacity:.95,offset:.35},{transform:'translateY(14px) scale(.9,.7)',filter:'blur(14px)',opacity:0}],{duration:700,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+    // 녹은 방울이 흘러나와 카드로 스며듦
+    const hits=tg.map(()=>[]);const frag=document.createDocumentFragment();const NB=34;
+    for(let n=0;n<NB;n++){
+      const ti=n%tg.length,tr=tg[ti].r,tx=tr.left-ar.left+tr.width*(.15+Math.random()*.7),ty=tr.top-ar.top+tr.height*(.2+Math.random()*.6);
+      const sx=er.left-ar.left+er.width*(.2+Math.random()*.6),sy=er.top-ar.top+er.height*(.25+Math.random()*.6),sz=10+Math.random()*16;
+      const col=pal[Math.floor(Math.random()*pal.length)];
+      const d=document.createElement('i');d.className='drop';Object.assign(d.style,{left:sx-sz/2+'px',top:sy-sz/2+'px',width:sz+'px',height:sz+'px',background:`radial-gradient(circle,${col} 0%,${col} 35%,transparent 72%)`});frag.appendChild(d);
+      const mx=(tx-sx)*.35+(Math.random()-.5)*60,my=Math.max(18,(ty-sy)*.15)+Math.random()*26; // 먼저 아래로 살짝 흘러내린 뒤 이동
+      const dl=Math.random()*220,du=950+Math.random()*350;
+      d.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${mx*.3}px,${my}px) scale(1.15)`,opacity:1,offset:.22},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(.8)`,opacity:.9,offset:.82},{transform:`translate(${tx-sx}px,${ty-sy}px) scale(2.2)`,opacity:0}],{duration:du,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
+      hits[ti].push({x:tx-(tr.left-ar.left),y:ty-(tr.top-ar.top),at:dl+du*.82});
     }
     fx.appendChild(frag);
-    // 조각이 닿는 카드에 팀 색이 차오름
-    vis.forEach((o,n)=>{const r=o.r,cs=getComputedStyle(o.el),f=document.createElement('div');f.className='cfill';
-      Object.assign(f.style,{left:r.left-ar.left+'px',top:r.top-ar.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius});fx.appendChild(f);
-      f.animate([{clipPath:'inset(0 100% 0 0 round 0)',opacity:1},{clipPath:'inset(0 0 0 0)',opacity:1,offset:.55},{clipPath:'inset(0 0 0 0)',opacity:0}],{duration:900,delay:520+n*40,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'})});
-    setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},600);
+    // 방울이 닿은 자리에서 카드에 색이 번져 퍼짐
+    vis.forEach((o,n)=>{const r=o.r,cs=getComputedStyle(o.el),h=hits[n][0]||{x:r.width/2,y:r.height/2,at:700};
+      const f=document.createElement('div');f.className='cfill';
+      Object.assign(f.style,{left:r.left-ar.left+'px',top:r.top-ar.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius,background:`radial-gradient(circle at ${h.x}px ${h.y}px,color-mix(in oklab,${t.c1} 80%,transparent),color-mix(in oklab,${t.c1} 35%,transparent) 60%,transparent 100%)`});fx.appendChild(f);
+      f.animate([{clipPath:`circle(0px at ${h.x}px ${h.y}px)`,opacity:.9},{clipPath:`circle(${Math.hypot(r.width,r.height)}px at ${h.x}px ${h.y}px)`,opacity:.85,offset:.55},{clipPath:`circle(${Math.hypot(r.width,r.height)}px at ${h.x}px ${h.y}px)`,opacity:0}],{duration:1000,delay:h.at-60,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'})});
+    setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},900);
   },BURST);
-  setTimeout(()=>fx.remove(),BURST+1700);
+  setTimeout(()=>fx.remove(),BURST+2300);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }

@@ -134,11 +134,13 @@ button.card:active{transform:scale(.98)}
 .hero .foot{display:flex;justify-content:space-between;align-items:center;font-size:var(--f2);padding-top:12px;border-top:1px solid rgba(255,255,255,.14);position:relative}
 .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-6px -20px 0;padding:10px 20px 14px;align-items:flex-start;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
-.chip2{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;width:210px;padding:12px 12px 12px 12px;text-align:left;position:relative;overflow:hidden}
+.chip2{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;width:240px;padding:12px 12px 12px 12px;text-align:left;position:relative;overflow:hidden}
 .chip2::before{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--t1);opacity:.16;filter:blur(18px)}
-.chip2 .ct{display:grid;gap:2px;line-height:1.25;min-width:0}
+.chip2 .ct{display:grid;gap:6px;line-height:1.25;min-width:0}
 .chip2 .ct b{font:800 var(--n2)/1 var(--num)}
-.chip2 .ct span{font-size:var(--f1);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip2 .ct .ln{display:flex;align-items:baseline;gap:6px;min-width:0}
+.chip2 .ct .ln span{font-size:var(--f2);font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chip2 .ct b{flex:none}
 .chip2 .ct small{font-size:var(--f1);color:var(--sub)}
 .chip2 .cv{margin-left:auto;color:var(--sub);font-size:var(--f4);line-height:1}
 .chip{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:6px;font:700 var(--n1)/1 var(--num);color:var(--sub);width:62px;letter-spacing:0}
@@ -734,7 +736,7 @@ const V={
   <h1 style="font-size:var(--f5);margin:6px 0 16px;letter-spacing:-.02em;line-height:1.25">${t?`오늘도 <span class="num" style="font-size:var(--n3)">${t.name}</span>와 함께`:'LCK 10팀을 한 곳에서'}</h1>
   ${heroH}
   <div class="sec"><h2>LCK 10팀<small>팀을 누르면 팀 정보가 열려요</small></h2><span class="acts"><button class="arw" data-scroll="-1" aria-label="이전 팀">‹</button><button class="arw" data-scroll="1" aria-label="다음 팀">›</button><button class="more" data-go="teams">전체 ${chev}</button></span></div>
-  <div class="row">${T.map((x,i)=>`<button class="card chip2" style="${vars(x)}" data-team="${x.id}">${badge(x,48)}<span class="ct"><b>${x.name}</b><span>${x.ko}</span><small>${recTxt(x.id)}</small></span><span class="cv">›</span></button>`).join('')}</div>
+  <div class="row">${T.map((x,i)=>`<button class="card chip2" style="${vars(x)}" data-team="${x.id}">${badge(x,48)}<span class="ct"><span class="ln"><b>${x.name}</b><span>${x.ko}</span></span><small>${recTxt(x.id)}</small></span><span class="cv">›</span></button>`).join('')}</div>
   <div class="sec"><h2>팬존<small>투표하고 팬미팅에 응모해요</small></h2><button class="more" data-go="fan">더 보기 ${chev}</button></div>
   <div class="promo"><button class="card" data-fan="vote"><span><b>최애 팀 투표</b><span>지금 1위는 T1</span></span><span class="go"><span class="pill">진행 중</span>›</span></button><button class="card" data-fan="meet"><span><b>팬미팅 응모</b><span>${MEET.length}개 일정 오픈</span></span><span class="go"><span class="pill">응모하기</span>›</span></button></div>
   <div class="sec"><h2>오늘 경기<small>실제 LCK 일정이에요 · LIVE는 지금 하는 경기</small></h2><button class="more" data-go="games">일정 ${chev}</button></div>

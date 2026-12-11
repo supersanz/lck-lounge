@@ -297,6 +297,35 @@ button.card:active{transform:scale(.98)}
 .fm .fr.w{background:var(--t1);color:var(--tn)}
 .fm .fo{font:800 var(--n1)/1 var(--num)}
 .fm .fs{font-size:var(--f1);color:var(--sub);line-height:1}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hpill{display:inline-flex;align-items:center;font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:var(--t1);color:var(--tn)}
+.hpill.away{background:rgba(255,255,255,.12);color:var(--ink)}
+.mhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 10px;margin-top:4px;text-align:center}
+.mhead .side{display:grid;justify-items:center;gap:6px;font:800 var(--n2)/1 var(--num)}
+.mhead .mid{display:grid;justify-items:center;gap:4px}.mhead .mid small{font-size:var(--f1);color:var(--sub)}
+.info{margin-top:10px;padding:4px 14px}
+.ir{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:var(--f2)}
+.ir:last-child{border:0}.ir>span:first-child{color:var(--sub)}
+.seat{display:inline-block;font-size:var(--f1);font-weight:800;padding:4px 8px;border-radius:8px;margin:2px 6px 2px 0;background:color-mix(in oklab,var(--t1) 30%,transparent);border:1px solid color-mix(in oklab,var(--t1) 60%,transparent)}
+.acts2{display:grid;gap:8px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{font-size:var(--f2);min-height:48px}
+.h3s{font-size:var(--f3);margin:18px 0 8px}
+.wlist{overflow:hidden}
+.wlist>*{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);text-decoration:none}
+.wlist>*:last-child{border:0}
+.wlist .wi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c1);color:var(--on);font-weight:800;flex:none}
+.wlist .wi.chz{background:#00ffa3;color:#05140e}.wlist .wi.soop{background:#2a6bff;color:#fff}
+.wlist b{display:block;font-size:var(--f2)}.wlist small{font-size:var(--f1);color:var(--sub)}.wlist .cv{margin-left:auto;color:var(--sub);font-size:var(--f4)}
+.calall{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;text-align:left}
+.calall b{display:block;font-size:var(--f2)}.calall small{font-size:var(--f1);color:var(--sub)}.calall .cv{margin-left:auto;color:var(--sub)}
+.stable{overflow:hidden}
+.sth,.str{display:grid;grid-template-columns:44px 1fr 38px 38px 48px;align-items:center;gap:4px;padding:10px 12px;text-align:center}
+.sth{font-size:var(--f1);color:var(--sub);border-bottom:1px solid var(--line)}
+.str{width:100%;border-bottom:1px solid var(--line);font-size:var(--f2)}.str:last-child{border:0}
+.str .tm{display:flex;align-items:center;gap:8px;text-align:left}.str .tm b{font:800 var(--n1)/1 var(--num)}
+.str .num{font-size:var(--n1)}
+.str.myrow{background:color-mix(in oklab,var(--c1) 16%,transparent)}
+.str .rk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;margin:auto;background:rgba(255,255,255,.06)}
 .fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:var(--f2);font-weight:700;color:var(--sub);white-space:nowrap}
@@ -519,7 +548,60 @@ function realRow(m,showDay){
   const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav),sc=Array.isArray(m.score)?m.score:null;
   const mid=m.state==='upcoming'?`<i>vs</i><small>경기 예정</small>`:`<i class="lvs">${sc?esc(sc[0])+' : '+esc(sc[1]):'vs'}</i><small>${m.state==='live'?'지금 세트 스코어':'최종 세트 스코어'}</small>`;
   const tag=m.state==='live'?'<span class="live">LIVE</span>':m.state==='done'?'<span class="pill" style="background:rgba(255,255,255,.08)">종료</span>':mine?'<span class="pill">내 팀</span>':'';
-  return `<button class="card match ${mine?'mine':''} ${m.state==='live'?'live-row':''}" style="--ma:${a.c1};--mb:${b.c1}" ${m.state==='live'?`data-watch="${esc(m.date+'|'+m.time+'|'+m.a)}"`:`data-team="${mine?fav:m.a}"`}><span class="time">${esc(m.time)}${showDay?`<small>${dShort(m.date).m}.${dShort(m.date).n} (${dShort(m.date).w})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox">${mid}</span>${b.name}${badge(b,30)}</span><span class="res">${tag}${chev}</span>${m.state==='live'?`<span class="hint">눌러서 앱 안에서 중계 보기 ▶ · ${esc(m.stage||'')}</span>`:m.stage?`<span class="hint">${esc(m.stage)}</span>`:''}</button>`;
+  return `<button class="card match ${mine?'mine':''} ${m.state==='live'?'live-row':''}" style="--ma:${a.c1};--mb:${b.c1}" data-match="${esc(mkey(m))}"><span class="time">${esc(m.time)}${showDay?`<small>${dShort(m.date).m}.${dShort(m.date).n} (${dShort(m.date).w})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox">${mid}</span>${b.name}${badge(b,30)}</span><span class="res">${tag}${chev}</span><span class="hint mrow"><span class="hpill" style="${vars(a)}">${a.name} 홈</span><span>${esc(m.stage||'')}</span>${m.state==='live'?'<span>· 눌러서 중계 보기 ▶</span>':m.state==='upcoming'?`<span>· ${ticketTxt(m)}</span>`:''}</span></button>`;
+}
+const mkey=m=>m.date+'|'+m.time+'|'+m.a+'|'+m.b;
+let PAST=[];
+const allKnown=()=>[...rMatches(),...PAST];
+const findMatch=k=>allKnown().find(x=>mkey(x)===k);
+const mStart=m=>m.start?new Date(m.start):new Date(`${m.date}T${m.time}:00+09:00`);
+const ROADSHOW={}; // 날짜별 특별 경기장 예: {'2027-04-10':{name:'T1 홈그라운드',place:'인스파이어 아레나',team:'t1'}}
+const venueOf=m=>ROADSHOW[m.date]||null;
+const NOL='https://nol.yanolja.com/ticket/genre/sports/lck';
+const CHZZK='https://chzzk.naver.com/9381e7d6816e6d915a44a13c0195b202';
+const CHZZK_FIND='https://chzzk.naver.com/search?query=LCK%20%EA%B0%99%EC%9D%B4%EB%B3%B4%EA%B8%B0';
+const fmtDT=d=>`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+function ticketInfo(m){const open=new Date(mStart(m).getTime()-216*3600e3),now=new Date();return {open,isOpen:now>=open}}
+function ticketTxt(m){const t=ticketInfo(m);return t.isOpen?'예매 중':`예매 ${fmtDT(t.open)} 오픈`}
+const icsDate=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function icsFor(list){
+  const ev=list.map(m=>{const a=byId[m.a],b=byId[m.b],st=mStart(m),en=new Date(st.getTime()+(m.bo||3)*3600e3),v=venueOf(m);
+    return ['BEGIN:VEVENT',`UID:${mkey(m).replace(/\W/g,'')}@lck-lounge`,`DTSTAMP:${icsDate(new Date())}`,`DTSTART:${icsDate(st)}`,`DTEND:${icsDate(en)}`,`SUMMARY:[LCK] ${a.name} vs ${b.name}`,`LOCATION:${v?v.place:(m.venue||'치지직 롤파크 LCK 아레나')}`,`DESCRIPTION:${m.stage||'LCK'} · 홈 ${a.name} / 어웨이 ${b.name} · 중계: 치지직·SOOP`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:30분 뒤 ${a.name} vs ${b.name}`,'END:VALARM','END:VEVENT'].join('\r\n')}).join('\r\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LCK Lounge//KO','CALSCALE:GREGORIAN',ev,'END:VCALENDAR'].join('\r\n');
+}
+function downloadIcs(list,name){const blob=new Blob([icsFor(list)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000);toast('캘린더 파일을 받았어요 · 열면 일정에 추가돼요')}
+function gcalUrl(m){const a=byId[m.a],b=byId[m.b],st=mStart(m),en=new Date(st.getTime()+(m.bo||3)*3600e3);return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:`[LCK] ${a.name} vs ${b.name}`,dates:`${icsDate(st)}/${icsDate(en)}`,details:`${m.stage||'LCK'} · 홈 ${a.name} / 어웨이 ${b.name}`,location:m.venue||'치지직 롤파크 LCK 아레나'})}
+function matchSheet(m){
+  const a=byId[m.a],b=byId[m.b],sc=Array.isArray(m.score)?m.score:null,v=venueOf(m),t=ticketInfo(m),up=m.state==='upcoming',live=m.state==='live';
+  const row=(k,val)=>`<div class="ir"><span>${k}</span><span>${val}</span></div>`;
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h2>${esc(m.stage||'LCK')}</h2>${live?'<span class="live">LIVE</span>':m.state==='done'?'<span class="pill" style="background:rgba(255,255,255,.08)">종료</span>':'<span class="pill">경기 예정</span>'}</div>
+  <div class="card mhead"><button class="side" data-team="${a.id}">${badge(a,56)}<b>${a.name}</b><span class="hpill" style="${vars(a)}">홈</span></button><span class="mid">${sc?`<b class="num" style="font-size:var(--n4)">${esc(sc[0])} : ${esc(sc[1])}</b><small>${live?'지금 세트 스코어':'최종 세트 스코어'}</small>`:`<b class="num" style="font-size:var(--n3)">VS</b><small>${m.bo?m.bo===5?'5판 3선승':'3판 2선승':''}</small>`}</span><button class="side" data-team="${b.id}">${badge(b,56)}<b>${b.name}</b><span class="hpill away">어웨이</span></button></div>
+  <div class="card info">
+   ${row('일시',`${dLabel(m.date)} ${esc(m.time)}`)}
+   ${row('경기장',v?`<b style="color:${byId[v.team]?byId[v.team].c1:'inherit'}">${esc(v.name)}</b> · ${esc(v.place)}`:esc(m.venue||'치지직 롤파크 LCK 아레나'))}
+   ${row('응원석',`<span class="seat" style="${vars(a)}">홈석 ${a.name}</span><span class="seat" style="${vars(b)}">어웨이석 ${b.name}</span>`)}
+   ${up?row('티켓',t.isOpen?`<b>예매 중</b> · NOL 티켓`:`<b>${fmtDT(t.open)}</b> 예매 오픈 · NOL 티켓`):''}
+  </div>
+  ${up?`<p class="note stnote">LCK 정규 시즌 표는 경기 시작 9일(216시간) 전부터 NOL 티켓에서 예매할 수 있어요 · 1인 2매</p>`:''}
+  <div class="acts2">
+   ${up?`<a class="btn" href="${NOL}" target="_blank" rel="noopener" style="text-decoration:none">${t.isOpen?'티켓 예매하러 가기 ›':'NOL 티켓 페이지 보기 ›'}</a>`:''}
+   ${up?`<div class="two"><button class="btn ghost" data-ics="${esc(mkey(m))}">📅 캘린더에 알림 추가</button><a class="btn ghost" href="${gcalUrl(m)}" target="_blank" rel="noopener" style="text-decoration:none">Google 캘린더 ›</a></div>`:''}
+  </div>
+  <h3 class="h3s">어디서 봐요?</h3>
+  <div class="card wlist">
+   <button data-watch="${esc(mkey(m))}"><span class="wi">▶</span><span><b>앱 안에서 보기</b><small>SOOP LCK 공식 방송국</small></span><span class="cv">›</span></button>
+   <a href="${CHZZK}" target="_blank" rel="noopener"><span class="wi chz">C</span><span><b>치지직 LCK 공식 채널</b><small>한국어 공식 중계</small></span><span class="cv">›</span></a>
+   <a href="${SOOP_PAGE}" target="_blank" rel="noopener"><span class="wi soop">S</span><span><b>SOOP LCK 방송국</b><small>한국어 공식 중계</small></span><span class="cv">›</span></a>
+   <a href="${CHZZK_FIND}" target="_blank" rel="noopener"><span class="wi">👥</span><span><b>같이보기 스트리머 찾기</b><small>치지직에서 LCK 같이보기 방송 검색</small></span><span class="cv">›</span></a>
+  </div>`);
+}
+function standingsBody(){
+  if(!STAND||!STAND.ok)return `<p class="lead">순위를 불러오는 중이에요…</p>`;
+  const rows=T.map(t=>({t,r:rec(t.id)})).filter(x=>x.r).sort((x,y)=>(x.r.place||99)-(y.r.place||99));
+  return `<p class="lead">${esc(STAND.season)} ${esc(STAND.stage||'정규 시즌')} 순위 · 팀을 누르면 팀 정보가 열려요</p>
+  <div class="card stable"><div class="sth"><span>순위</span><span>팀</span><span>승</span><span>패</span><span>득실</span></div>
+  ${rows.map(({t,r})=>`<button class="str ${t.id===fav?'myrow':''}" style="${vars(t)}" data-team="${t.id}"><span class="num rk">${r.place||'-'}</span><span class="tm">${badge(t,26)}<b>${t.name}</b></span><span class="num">${r.w}</span><span class="num">${r.l}</span><span class="num">${r.diff>0?'+':''}${r.diff}</span></button>`).join('')}</div>
+  <p class="note stnote">득실 = 이긴 세트 − 진 세트 · 승수가 같으면 득실로 순위를 가려요</p>`;
 }
 const SOOP_EMBED='https://play.sooplive.co.kr/aflol/embed',SOOP_PAGE='https://www.sooplive.co.kr/station/aflol';
 function watchSheet(m){
@@ -529,7 +611,8 @@ function watchSheet(m){
   <div class="player"><iframe src="${SOOP_EMBED}" title="LCK 공식 중계" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe></div>
   ${m&&m.score?`<div class="card lvnow"><span>세트 스코어</span><b>${a.name} ${esc(m.score[0])} : ${esc(m.score[1])} ${b.name}</b></div>`:''}
   <p class="note" style="margin-top:10px;text-align:left">방송이 없을 때는 '방송 중이 아님' 화면이 나와요. 화면이 안 뜨면 아래 버튼으로 SOOP에서 열 수 있어요.</p>
-  <a class="btn ghost" style="margin-top:10px;text-decoration:none" href="${SOOP_PAGE}" target="_blank" rel="noopener">SOOP에서 열기 ›</a>`);
+  <div class="two" style="margin-top:10px"><a class="btn ghost" style="text-decoration:none" href="${SOOP_PAGE}" target="_blank" rel="noopener">SOOP에서 열기 ›</a><a class="btn ghost" style="text-decoration:none" href="${CHZZK}" target="_blank" rel="noopener">치지직에서 보기 ›</a></div>
+  <a class="btn ghost" style="margin-top:8px;text-decoration:none" href="${CHZZK_FIND}" target="_blank" rel="noopener">👥 같이보기 스트리머 찾기 ›</a>`);
 }
 const watchCard=()=>`<button class="card watch" data-watch=""><span class="wi">▶</span><span><b>LCK 공식 중계 보기</b><small>SOOP LCK 방송국 · 앱 안에서 재생</small></span><span class="cv">›</span></button>`;
 const syncLine=()=>`<p class="sync"><i></i>실시간 정보 · 마지막 확인 ${upd()} · 10분마다 자동 업데이트</p>`;
@@ -644,16 +727,18 @@ const V={
    <div class="rnd"><h3>결승<small>2월 14일</small></h3><div class="card bm final">${tm('gen','-')}${tm('t1','-')}</div></div></div>
    <p class="note" style="margin-top:14px;text-align:left">결승은 아직 경기 전이라 점수 대신 – 로 표시돼요</p>`;
   }else{
+   if(gseg==='rank'){body=standingsBody()}else{
    const all=rMatches();
-   if(!all.length){body=`${syncLine()}${watchCard()}${offCard()}`}else{
+   if(!all.length){body=`${syncLine()}${watchCard()}${offCard()}${PAST.length?`<div class="sec"><h2>지난 경기 결과<small>가장 최근 경기부터 · 누르면 경기 정보가 열려요</small></h2></div>${PAST.slice(0,8).map(m=>realRow(m,true)).join('')}`:''}`}else{
     const dates=[...new Set(all.map(m=>m.date))];
     if(!dates.includes(rday))rday=dates.find(d=>d>=todayStr())||dates[dates.length-1];
     const list=all.filter(m=>onlyMine&&fav?(m.a===fav||m.b===fav):m.date===rday);
-    body=`${syncLine()}${watchCard()}<p class="lead" style="margin-bottom:12px">날짜를 누르면 그날 경기가 나와요 · 경기를 누르면 팀 정보가 열려요</p>${onlyMine?'':`<div class="days rdays">${dates.map(d=>{const x=dShort(d);return `<button class="card day ${d===rday?'on':''}" data-rday="${d}"><span>${x.w}<br><b>${x.n}</b></span></button>`}).join('')}</div>`}
+    body=`${syncLine()}${watchCard()}<p class="lead" style="margin-bottom:12px">날짜를 누르면 그날 경기가 나와요 · 경기를 누르면 경기장·예매·중계 정보가 열려요</p>${onlyMine?'':`<div class="days rdays">${dates.map(d=>{const x=dShort(d);return `<button class="card day ${d===rday?'on':''}" data-rday="${d}"><span>${x.w}<br><b>${x.n}</b></span></button>`}).join('')}</div>`}
     ${fav?`<button class="toggle" data-mine><span>${byId[fav].name} 경기만 보기</span><span class="sw ${onlyMine?'on':''}"></span></button>`:''}
+    ${fav&&all.some(m=>m.state==='upcoming'&&(m.a===fav||m.b===fav))?`<button class="card calall" data-icsall><span>📅</span><span><b>${byId[fav].name} 경기 전부 캘린더에 추가</b><small>경기 30분 전 알림이 울려요</small></span><span class="cv">›</span></button>`:''}
     ${list.length?list.map(m=>realRow(m,onlyMine)).join(''):'<p class="lead">이 날은 경기가 없어요.</p>'}`;}
-  }
-  return `${topbar('<h1>경기</h1>')}${glossLink()}<div class="seg"><button class="${gseg==='sched'?'on':''}" data-gseg="sched">일정</button><button class="${gseg==='bracket'?'on':''}" data-gseg="bracket">대진표</button></div>${body}`;
+  }}
+  return `${topbar('<h1>경기</h1>')}${glossLink()}<div class="seg"><button class="${gseg==='sched'?'on':''}" data-gseg="sched">일정</button><button class="${gseg==='rank'?'on':''}" data-gseg="rank">순위</button><button class="${gseg==='bracket'?'on':''}" data-gseg="bracket">대진표</button></div>${body}`;
  },
  fan:()=>{
   let body;
@@ -791,7 +876,10 @@ app.addEventListener('click',e=>{
     closeSheet();render();return toast('장바구니에 담았어요');
   }
   if(d.scroll){const r=b.closest('.sec').nextElementSibling;return r.scrollBy({left:+d.scroll*r.clientWidth*.75,behavior:'smooth'})}
-  if('watch' in d){const k=d.watch;const m=k?rMatches().find(x=>(x.date+'|'+x.time+'|'+x.a)===k):null;return watchSheet(m)}
+  if('watch' in d){const k=d.watch;const m=k?findMatch(k):null;return watchSheet(m)}
+  if(d.match){const m=findMatch(d.match);if(m)return matchSheet(m)}
+  if(d.ics){const m=findMatch(d.ics);if(m)return downloadIcs([m],`LCK_${m.a}_vs_${m.b}_${m.date}.ics`)}
+  if('icsall' in d){const l=rMatches().filter(m=>m.state==='upcoming'&&(m.a===fav||m.b===fav));if(l.length)return downloadIcs(l,`LCK_${fav}_경기일정.ics`)}
   if('cart' in d)return cartSheet();
   if('livesheet' in d)return liveSheet();
   if(d.qty){const [i,n]=d.qty.split('|').map(Number);cart[i].q+=n;if(cart[i].q<1)cart.splice(i,1);render();return cartSheet()}
@@ -806,6 +894,7 @@ app.addEventListener('click',e=>{
 });
 async function loadReal(){try{const r=await fetch('/api/schedule',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&typeof d==='object'){REAL={...d,matches:Array.isArray(d.matches)?d.matches:[],events:Array.isArray(d.events)?d.events:[]};if(!app.querySelector('.sheet'))render()}}catch(e){}}
 loadReal();setInterval(loadReal,10*60*1000);loadStand();
+(async()=>{try{const r=await fetch('/api/schedule?recent=1');if(!r.ok)return;const d=await r.json();PAST=(d.matches||[]).filter(m=>byId[m.a]&&byId[m.b]);if(!app.querySelector('.sheet'))render()}catch(e){}})();
 if(fav){paint(byId[fav]);view='home'}else view='onboard';
 render();
 }

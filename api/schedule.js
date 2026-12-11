@@ -43,7 +43,8 @@ function kst(dateUtc) {
 function stageName(overview, tab) {
   const o = String(overview || '');
   let s = 'LCK';
-  if (/Cup/i.test(o)) s = 'LCK컵';
+  if (/Play-?In/i.test(o)) s = 'LCK 플레이-인';
+  else if (/Cup/i.test(o)) s = 'LCK컵';
   else if (/Playoffs/i.test(o)) s = 'LCK 플레이오프';
   else if (/Road to MSI/i.test(o)) s = 'LCK 로드 투 MSI';
   else if (/Season/i.test(o)) s = 'LCK 정규 시즌';
@@ -54,15 +55,16 @@ module.exports = async (req, res) => {
   const now = new Date();
   // 확인용: ?from=2026-09-01 처럼 주면 그 날짜부터 가져온다(평소엔 3일 전부터)
   const q = (req.query && req.query.from) || '';
+  const recent = !!(req.query && req.query.recent);
   const from = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q + ' 00:00:00' : new Date(now.getTime() - 3 * 24 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
   const params = new URLSearchParams({
     action: 'cargoquery',
     format: 'json',
     tables: 'MatchSchedule',
     fields: 'Team1,Team2,DateTime_UTC,Team1Score,Team2Score,Winner,BestOf,OverviewPage,Tab',
-    where: `OverviewPage LIKE "LCK/%" AND DateTime_UTC >= "${from}"`,
-    order_by: 'DateTime_UTC ASC',
-    limit: '80',
+    where: recent ? `OverviewPage LIKE "LCK/%" AND DateTime_UTC < "${new Date().toISOString().slice(0, 19).replace('T', ' ')}"` : `OverviewPage LIKE "LCK/%" AND DateTime_UTC >= "${from}"`,
+    order_by: recent ? 'DateTime_UTC DESC' : 'DateTime_UTC ASC',
+    limit: recent ? '12' : '80',
   });
 
   let matches = [];
@@ -88,7 +90,7 @@ module.exports = async (req, res) => {
         if (m.Winner) state = 'done';
         else if (now >= start && now < new Date(start.getTime() + bo * 75 * 60 * 1000)) state = 'live';
         const { date, time } = kst(start);
-        matches.push({ date, time, a, b, state, score: s1 == null || s2 == null ? null : [s1, s2], stage: stageName(m.OverviewPage, m.Tab), bo });
+        matches.push({ date, time, a, b, home: a, away: b, venue: '치지직 롤파크 LCK 아레나', start: start.toISOString(), state, score: s1 == null || s2 == null ? null : [s1, s2], stage: stageName(m.OverviewPage, m.Tab), bo });
       }
     }
   } catch (e) {

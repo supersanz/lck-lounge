@@ -526,7 +526,7 @@ function setFav(id,ev){
   const r=app.getBoundingClientRect(),x=ev?ev.clientX-r.left:r.width/2,y=ev?ev.clientY-r.top:r.height/2;
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
   closeSheet();
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render();toast(`${t.name} 응원 테마로 바뀌었어요`)},50);return}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render()},50);return}
   // 연출: 조명이 꺼짐 → 양쪽 스포트라이트가 가운데로 모임 → 엠블럼 등장 + 빛의 파동 → 팀 이름 → 팀 색으로 물듦
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
   fx.innerHTML=`<div class="dim"></div>
@@ -546,7 +546,6 @@ function setFav(id,ev){
   setTimeout(()=>fx.remove(),3600);
   setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},2900);
   app.animate([{transform:'scale(1)'},{transform:'scale(.99)'},{transform:'scale(1)'}],{duration:600,delay:2850,easing:'ease-out'});
-  setTimeout(()=>toast(`${t.name} 응원 테마로 바뀌었어요`),3500);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},4100);
 }

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCK 팬 앱 프로토타입</title>
+<meta name="claude:search" content="LCK 10개 팀을 한 앱에서 보는 모바일 팬 앱 프로토타입. 응원팀을 고르면 앱 전체 색이 그 팀 색으로 퍼지듯 바뀐다. 홈, 팀, 경기 일정과 플레이오프 대진표, 인기투표와 팬미팅 응모가 있는 팬존, 장바구니가 있는 굿즈 상점을 눌러볼 수 있는 다크 테마 앱 목업.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+/* VOICE: 경기장 조명 아래 응원석 — 어둡고 선명, 팀 색이 주인공
+   IDEA: 응원팀을 고르면 응원봉이 켜지듯 앱 전체가 그 팀 색으로 물든다
+   PICTURE: 폰 화면 자체. 상단 조명 글로우 + 큰 팀 이니셜 워터마크
+   COLOUR/TYPE: 검정 바탕 + 팀 색 c1·c2, Pretendard + 숫자·팀명 Barlow Condensed
+   LAYOUT: 데스크톱은 가운데 폰 프레임, 모바일은 전체 화면, 떠 있는 탭바 */
+@property --c1{syntax:'<color>';inherits:true;initial-value:#7C5CFF}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#2B1F66}
+:root{color-scheme:dark;--f1:12px;--f2:13px;--f3:15px;--f4:18px;--f5:26px;--n1:16px;--n2:20px;--n3:28px;--n4:40px;--bg:#09090C;--card:#15151B;--card2:#1C1C24;--line:rgba(255,255,255,.07);--ink:#F5F5F8;--sub:#9696A4;--num:'Barlow Condensed',Pretendard,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,color-mix(in oklab,var(--c1,#7C5CFF) 22%,#1b1b24),#060608);transition:--c1 .9s;color:var(--ink);font:var(--f3)/1.5 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;min-height:100vh;display:grid;place-items:center;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 12px}
+.note{font-size:var(--f2);color:var(--sub);text-align:center;margin:0}
+.app{--c1:#7C5CFF;--c2:#2B1F66;--on:#fff;--bg:color-mix(in oklab,var(--c2) 26%,#09090C);--card:color-mix(in oklab,var(--c2) 16%,#15151B);--card2:color-mix(in oklab,var(--c2) 20%,#1C1C24);--line:color-mix(in oklab,var(--c1) 16%,rgba(255,255,255,.06));--sub:color-mix(in oklab,var(--c1) 14%,#9696A4);transition:--c1 .9s ease,--c2 .9s ease;position:relative;width:390px;height:820px;max-width:100%;border-radius:48px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 10px #18181e,0 0 0 11px #34343f,0 50px 90px -24px rgba(0,0,0,.85),0 0 120px -40px var(--c1);display:flex;flex-direction:column;isolation:isolate}
+.app::before{content:"";position:absolute;inset:0 0 auto;height:460px;background:conic-gradient(from 200deg at 85% -5%,transparent 0deg,color-mix(in oklab,var(--c1) 45%,transparent) 20deg,transparent 45deg),radial-gradient(110% 80% at 85% 0%,color-mix(in oklab,var(--c1) 60%,transparent),transparent 65%),linear-gradient(180deg,color-mix(in oklab,var(--c2) 85%,transparent),transparent);z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+@media(max-width:600px){.wrap{padding:0;gap:0}.wrap>.note{display:none}.app{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body{place-items:stretch}}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 2px;font:700 var(--n1) var(--num);letter-spacing:0}
+.status svg{height:12px}
+.screen{flex:1;overflow-y:auto;padding:4px 20px 120px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.v{}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.v>*{animation:vin .45s cubic-bezier(.2,.8,.2,1) backwards}
+.v>*:nth-child(2){animation-delay:.04s}.v>*:nth-child(3){animation-delay:.08s}.v>*:nth-child(4){animation-delay:.12s}.v>*:nth-child(5){animation-delay:.16s}.v>*:nth-child(6){animation-delay:.2s}.v>*:nth-child(n+7){animation-delay:.24s}
+.wipe{position:absolute;border-radius:50%;pointer-events:none;z-index:50}
+.fx{position:absolute;inset:0;z-index:55;pointer-events:none;display:grid;place-items:center;align-content:center;gap:14px}
+.fx .em{width:120px;height:120px}
+.fx .em .badge{width:120px!important;height:120px!important;border-radius:36px!important;font-size:44px!important;box-shadow:0 0 0 6px rgba(255,255,255,.12),0 30px 60px -10px rgba(0,0,0,.6)}
+.fx .tx{text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.fx .tx b{display:block;font:800 var(--n4)/1 var(--num)}
+.fx .tx span{font-size:var(--f3);font-weight:700;opacity:.9}
+.fx i{position:absolute;left:50%;top:45%;width:10px;height:16px;border-radius:3px}
+.fx2{position:absolute;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+.fx2 .dim{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 42%,rgba(0,0,0,.55),rgba(0,0,0,.92))}
+.fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
+.fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
+.fx2 .glow{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--a) 85%,#fff) 0%,color-mix(in oklab,var(--a) 50%,transparent) 30%,transparent 65%);mix-blend-mode:screen}
+.fx2 .ring{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid color-mix(in oklab,var(--a) 70%,#fff);box-shadow:0 0 24px var(--a),inset 0 0 18px var(--a)}
+.fx2 .em{position:absolute;left:50%;top:42%;width:112px;height:112px;margin:-56px 0 0 -56px}
+.fx2 .em .badge{border-radius:34px!important;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 60px -6px var(--a),0 30px 60px -16px rgba(0,0,0,.9)!important}
+.fx2 .tx{position:absolute;left:0;right:0;top:calc(42% + 78px);display:grid;justify-items:center;gap:6px;color:#fff;text-align:center}
+.fx2 .tx b{font:800 44px/1 var(--num);text-shadow:0 0 30px var(--a)}
+.fx2 .tx span{font-size:var(--f2)}
+.fx2 .tx em{font-style:normal;font-size:var(--f1);font-weight:700;letter-spacing:.12em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+.fx2 .flash{position:absolute;inset:0;background:#fff;mix-blend-mode:overlay}
+.toast{pointer-events:none;position:absolute;left:50%;bottom:112px;transform:translate(-50%,20px);background:#fff;color:#111;font-size:var(--f3);font-weight:700;padding:11px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:60;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="wrap">
+  <div class="app" id="app">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 64 12" fill="#fff"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M28 3.5a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM30.6 6.3a5.2 5.2 0 0 1 6.8 0L34 10z"/><rect x="44" y="1" width="17" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="45.5" y="2.5" width="12" height="7" rx="1.6"/><rect x="62" y="4" width="1.6" height="4" rx=".8" fill-opacity=".5"/></svg></div>
+    <main class="screen" id="screen"></main>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <p class="note">눌러볼 수 있는 프로토타입 · 경기 일정은 실제 데이터(10분마다 갱신) · 전적·순위·투표수는 예시 데이터</p>
+</div>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;min-height:56px;margin-bottom:4px}
+.top h1{font-size:var(--f5);font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.2}
+.brand{font:800 var(--n2) var(--num);letter-spacing:0;line-height:1;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--c1);transform:rotate(45deg);box-shadow:0 0 14px var(--c1);transition:background .9s}
+.acts{display:flex;gap:6px;align-items:center}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.06);position:relative}
+.ic svg{width:22px;height:22px}
+.cnt{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--c1);color:var(--on);font:700 11px/18px Pretendard;letter-spacing:0;text-align:center;padding:0 4px;transition:background .9s}
+.lead{color:var(--sub);font-size:var(--f3);margin:0 0 18px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:32px 0 12px;min-height:44px}
+.sec h2{font-size:var(--f4);margin:0;letter-spacing:-.02em;line-height:1.3}
+.sec h2 small{display:block;font-size:var(--f1);font-weight:500;color:var(--sub);letter-spacing:-.01em;margin-top:2px}
+.intro{display:grid;gap:4px;padding:14px 16px;margin-bottom:14px;font-size:var(--f2);color:var(--sub);line-height:1.55}.intro b{color:var(--ink);font-size:var(--f3)}
+.stat span small{font-size:11px;opacity:.8}
+.more{font-size:var(--f2);color:var(--sub);display:flex;align-items:center;gap:2px;min-height:44px}
+.badge{display:grid;place-items:center;flex:none;font-family:var(--num);font-weight:800;letter-spacing:0;line-height:1;background:linear-gradient(140deg,var(--t1),var(--t2));color:var(--tn);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -8px 16px rgba(0,0,0,.18),0 6px 18px -6px var(--t1);position:relative;overflow:hidden}
+.badge::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 45%)}
+.badge.up img{inset:14%;width:72%;height:72%}
+.badge.logo.lite{background:#fff!important}
+.badge.logo{background:radial-gradient(circle at 50% 35%,color-mix(in oklab,var(--t1) 30%,#1c1c24),#0e0e12);box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--t1) 60%,transparent),0 6px 18px -6px var(--t1)}.badge.logo::after{display:none}
+.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px -20px rgba(0,0,0,.9);transition:transform .15s ease,border-color .3s}
+button.card:active{transform:scale(.98)}
+@media(hover:hover){button.card:hover{border-color:color-mix(in oklab,var(--c1) 40%,var(--line))}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tcard{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;min-height:70px;position:relative;overflow:hidden;transition:transform .15s,border-color .3s}
+.tcard::before{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--t1);opacity:.16;filter:blur(18px)}
+.tcard:active{transform:scale(.97)}
+.tcard .nm{font:800 var(--n2)/1 var(--num);letter-spacing:0}
+.tcard .ko{font-size:var(--f1);color:var(--sub)}
+.tcard .chev{margin-left:auto;color:var(--sub);font-size:var(--f4);line-height:1}
+.tcard.fav{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1) inset}
+.btn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:54px;border-radius:16px;background:var(--c1);color:var(--on);font-size:var(--f3);font-weight:800;width:100%;transition:background .9s,transform .15s;box-shadow:0 10px 24px -10px var(--c1)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:var(--f1);line-height:1.4;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in oklab,var(--c1) 28%,transparent);color:var(--ink);white-space:nowrap}
+.seg{display:flex;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.seg button{flex:1;min-height:42px;border-radius:10px;font-size:var(--f3);font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--card2);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.num{font-family:var(--num);font-weight:800;letter-spacing:0}
+</style>
+
+<style>
+.hero{border-radius:26px;padding:18px;background:radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.55),transparent 60%),linear-gradient(105deg,color-mix(in oklab,var(--ha,var(--c1)) 62%,#0b0b0f) 0%,color-mix(in oklab,var(--ha,var(--c1)) 40%,#0b0b0f) 46%,color-mix(in oklab,var(--hb,var(--c2)) 40%,#0b0b0f) 54%,color-mix(in oklab,var(--hb,var(--c2)) 62%,#0b0b0f) 100%);border:1px solid rgba(255,255,255,.1);width:100%;text-align:left;display:block;position:relative;overflow:hidden;box-shadow:0 24px 40px -24px var(--c1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);pointer-events:none}
+.hero .wm{position:absolute;right:-10px;bottom:-34px;font:800 150px/1 var(--num);opacity:.1;pointer-events:none;letter-spacing:0}
+.hero .tp{display:flex;justify-content:space-between;align-items:flex-start;font-size:var(--f2);opacity:.9;position:relative}
+.dday{font:800 var(--n3)/1 var(--num)}
+.hp{background:rgba(255,255,255,.14);color:#fff}
+.cd{display:grid;justify-items:end;gap:4px}.cd small{font-size:var(--f1);opacity:.75}.cd b{font-size:var(--n2);font-variant-numeric:tabular-nums}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:18px 0 14px;text-align:center;position:relative}
+.vs .side{display:grid;justify-items:center;gap:8px;font:800 var(--n2)/1 var(--num);letter-spacing:0}
+.vs b{font:800 var(--n1)/1 var(--num);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);box-shadow:0 0 0 6px rgba(255,255,255,.04)}
+.vs .side .badge{box-shadow:0 0 0 3px rgba(255,255,255,.12),0 14px 30px -8px rgba(0,0,0,.7)!important}
+.hero .foot{display:flex;justify-content:space-between;align-items:center;font-size:var(--f2);padding-top:12px;border-top:1px solid rgba(255,255,255,.14);position:relative}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-6px -20px 0;padding:10px 20px 14px;align-items:flex-start;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip2{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;width:210px;padding:12px 12px 12px 12px;text-align:left;position:relative;overflow:hidden}
+.chip2::before{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--t1);opacity:.16;filter:blur(18px)}
+.chip2 .ct{display:grid;gap:2px;line-height:1.25;min-width:0}
+.chip2 .ct b{font:800 var(--n2)/1 var(--num)}
+.chip2 .ct span{font-size:var(--f1);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip2 .ct small{font-size:var(--f1);color:var(--sub)}
+.chip2 .cv{margin-left:auto;color:var(--sub);font-size:var(--f4);line-height:1}
+.chip{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:6px;font:700 var(--n1)/1 var(--num);color:var(--sub);width:62px;letter-spacing:0}
+.promo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.promo button{padding:16px;text-align:left;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.promo b{font-size:var(--f3);display:block}
+.promo span{font-size:var(--f2);color:var(--sub)}
+.promo .go{display:flex;justify-content:space-between;align-items:center;font-size:var(--f2);font-weight:700;color:var(--ink)}
+.match{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;padding:14px;width:100%;text-align:left;margin-bottom:10px}
+.match:not(.mine):not(.live-row){background:linear-gradient(90deg,color-mix(in oklab,var(--ma) 12%,var(--card)),var(--card) 35%,var(--card) 65%,color-mix(in oklab,var(--mb) 12%,var(--card)))}
+.match.mine{border-color:color-mix(in oklab,var(--c1) 70%,transparent);background:linear-gradient(90deg,color-mix(in oklab,var(--c1) 18%,var(--card)),var(--card))}
+.match .time{font:800 var(--n2)/1 var(--num)}
+.match .time small{display:block;font:500 var(--f1) Pretendard;letter-spacing:-.01em;color:var(--sub);margin-top:4px}
+.match .teams{display:flex;align-items:center;gap:7px;font:800 var(--n1)/1 var(--num);letter-spacing:0}
+.match .teams i{font-style:normal;color:var(--sub);font-size:var(--f2)}
+.match .res{font-size:var(--f2);color:var(--sub);display:flex;align-items:center;gap:4px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:var(--f1);line-height:1.4;font-weight:800;color:#fff;background:#ff2d55;padding:3px 8px;border-radius:999px}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+</style>
+
+<style>
+.dhead{margin:-4px -20px 0;padding:6px 20px 24px;border-radius:0 0 30px 30px;background:linear-gradient(170deg,var(--t1),color-mix(in oklab,var(--t2) 70%,#000));color:#fff;position:relative;overflow:hidden}
+.wm img{width:200px;height:200px;object-fit:contain;filter:grayscale(1) brightness(3);display:block}
+.dhead .wm{position:absolute;right:-14px;bottom:-40px;font:800 170px/1 var(--num);opacity:.13}
+.back{display:flex;align-items:center;gap:4px;min-height:44px;font-size:var(--f3);color:rgba(255,255,255,.9);position:relative}
+.dhead .big{display:flex;align-items:center;gap:14px;margin-top:4px;position:relative}
+.dhead h1{margin:0;font:800 var(--n4)/1 var(--num);letter-spacing:0}
+.dhead p{margin:6px 0 0;opacity:.85;font-size:var(--f2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{padding:12px;text-align:center}
+.stat b{display:block;font:800 var(--n2)/1.2 var(--num);margin-bottom:2px}
+.stat span{font-size:var(--f1);color:var(--sub)}
+.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pos{padding:12px 4px;text-align:center;font-size:var(--f1);color:var(--sub)}
+.pos b{display:block;color:var(--ink);font:800 var(--n1)/1.2 var(--num);margin-bottom:2px}
+.form{display:flex;gap:6px}
+.form span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 var(--n1)/1 var(--num);background:var(--card);border:1px solid var(--line);color:var(--sub)}
+.form .w{background:var(--t1);color:var(--tn);border-color:transparent}
+.days{display:flex;gap:8px;margin-bottom:12px}
+.day{flex:1;min-height:64px;border-radius:16px;display:grid;place-items:center;text-align:center;font-size:var(--f1);color:var(--sub);line-height:1.2}
+.day b{font:800 var(--n2)/1.1 var(--num);color:var(--ink)}
+.day.on{background:var(--c1);border-color:transparent;color:var(--on);transition:background .9s;box-shadow:0 10px 20px -10px var(--c1)}
+.day.on b{color:var(--on)}
+.toggle{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:8px;font-size:var(--f2);color:var(--sub);width:100%}
+.sw{width:50px;height:30px;border-radius:999px;background:#2c2c36;position:relative;transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw.on{background:var(--c1)}.sw.on::after{transform:translateX(20px)}
+.bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rnd{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.rnd h3{font-size:var(--f1);color:var(--sub);margin:0 0 2px;text-align:center;font-weight:600}
+.bm{padding:6px;border-radius:14px}
+.bt{display:flex;align-items:center;gap:5px;font:800 var(--n1)/1 var(--num);padding:4px;color:var(--sub)}
+.bt.win{color:var(--ink)}
+.bt .sc{margin-left:auto}
+.bm.final{border-color:var(--c1);box-shadow:0 0 24px -8px var(--c1)}
+</style>
+
+<style>
+.vote{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:8px;text-align:left;position:relative;overflow:hidden}
+.vote .bar{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,color-mix(in oklab,var(--t1) 35%,transparent),color-mix(in oklab,var(--t1) 10%,transparent));transition:width .7s cubic-bezier(.2,.8,.2,1);z-index:0}
+.vote>*{position:relative;z-index:1}
+.rk{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:var(--n1)!important;color:var(--sub)}.rk1{background:#d4af37;color:#1a1300}.rk2{background:#c0c4cc;color:#14161a}.rk3{background:#b07a48;color:#1a0f05}
+.vote .nm{font:800 var(--n2)/1 var(--num)}
+.vote .pc{font:800 var(--n2)/1 var(--num);font-size:var(--n2)}
+.vote.my{border-color:var(--t1)}
+.vote small{display:block;margin-top:2px;font-size:var(--f1);letter-spacing:-.01em;color:var(--sub);font-family:Pretendard;font-weight:500}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px;margin-bottom:10px}
+.ev .dt{width:58px;border-radius:14px;background:linear-gradient(160deg,var(--t1),var(--t2));color:var(--tn);display:grid;place-items:center;align-content:center;padding:8px 0;line-height:1}
+.ev .dt b{font:800 var(--n3)/1.1 var(--num)}.ev .dt span{font:700 var(--f1)/1.2 var(--num);opacity:.85}
+.ev h3{margin:0;font-size:var(--f3);line-height:1.35;letter-spacing:-.02em}
+.ev p{margin:4px 0 10px;font-size:var(--f2);color:var(--sub)}
+.ev .btn{min-height:44px;font-size:var(--f2);border-radius:12px}
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prod{text-align:left;padding:8px 8px 12px;display:flex;flex-direction:column;gap:2px}
+.prod .img::after{content:"";position:absolute;left:22%;right:22%;bottom:10%;height:8%;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px);z-index:0}
+.prod .img>svg{position:relative;z-index:1}
+.prod .img{aspect-ratio:1;border-radius:14px;background:radial-gradient(80% 80% at 50% 30%,color-mix(in oklab,var(--t1) 40%,#1b1b22),#121217);display:grid;place-items:center;margin-bottom:8px;position:relative}
+.prod .img svg{width:72%;height:72%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.prod .tg{position:absolute;left:8px;top:8px}
+.prod .nm{font-size:var(--f2);font-weight:600;line-height:1.35}
+.prod .pr{font:800 var(--n2)/1.2 var(--num)}
+.prod .tm{font-size:var(--f1);color:var(--sub)}
+.prow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.off{font:800 var(--n2)/1.2 var(--num);color:#ff4d5e}
+.org{font-size:var(--f1);color:var(--sub)}
+.prod.out .img>svg{opacity:.35}.prod.out .nm,.prod.out .prow{opacity:.5}
+.soldout{position:absolute;inset:auto 8px 8px auto;font-size:var(--f1);font-weight:800;line-height:1;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff}
+.live-row{grid-template-columns:54px 1fr auto;border-color:rgba(255,45,85,.45);background:linear-gradient(90deg,rgba(255,45,85,.14),var(--card))}
+.lvs{font:800 var(--n1)/1 var(--num)!important;color:var(--ink)!important;padding:0 2px}
+.lvline{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:var(--f1);color:var(--sub);padding-top:10px;border-top:1px solid var(--line)}
+.lvline b{font:800 var(--n1)/1 var(--num);color:var(--ink);margin-left:3px}
+.lvboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 12px;text-align:center}
+.lvboard .side{display:grid;justify-items:center;gap:8px;font:800 var(--n2)/1 var(--num)}
+.lvboard .mid{display:grid;justify-items:center;gap:4px}
+.lvstats{display:grid;gap:12px;padding:14px 16px;margin-top:10px}
+.lvr{display:flex;justify-content:space-between;align-items:center}
+.lvr b{font-size:var(--n2)}.lvr span{font-size:var(--f1);color:var(--sub)}
+.gbar{height:8px;border-radius:9px;background:var(--b);overflow:hidden}.gbar i{display:block;height:100%;background:var(--a);transition:width 1s}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.feed li{display:flex;align-items:center;gap:8px;font-size:var(--f2);padding:8px 10px;border-radius:12px;background:var(--card)}
+.feed .num{font-size:var(--n1);color:var(--sub);width:40px}
+.row,.fchips{cursor:grab}.dragging{cursor:grabbing;scroll-snap-type:none!important;user-select:none}
+.arw{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:var(--f4);line-height:1;color:var(--ink)}
+.sbox{display:grid;justify-items:center;gap:3px;line-height:1}
+.sbox small{font:500 10px/1 Pretendard;color:var(--sub);letter-spacing:0;white-space:nowrap}
+.hint{grid-column:1/-1;font-size:var(--f1);color:var(--sub)}
+.lvboard .mid small{font-size:var(--f1);color:var(--sub)}
+.lvnow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;margin-top:10px;font-size:var(--f2);color:var(--sub)}.lvnow b{color:var(--ink);font-size:var(--f3)}
+.lvr .lbl{display:grid;justify-items:center;text-align:center;gap:2px}.lvr .lbl b{font-size:var(--f2);color:var(--ink)}.lvr .lbl small{font-size:11px;color:var(--sub)}
+.lvr.head{font:800 var(--n1)/1 var(--num);padding-bottom:10px;border-bottom:1px solid var(--line)}.lvr.head span{display:flex;align-items:center;gap:6px}
+.howto{display:grid;gap:4px;padding:12px 14px;margin-bottom:14px;font-size:var(--f1);color:var(--sub);line-height:1.5}.howto b{color:var(--ink)}
+.rnd h3 small{display:block;font-size:11px;font-weight:500;margin-top:2px;opacity:.8}
+.bt .sc em{font-style:normal;font:700 10px/1 Pretendard;margin-left:4px;padding:2px 5px;border-radius:6px;background:var(--c1);color:var(--on);vertical-align:2px}
+.sync{display:flex;align-items:center;gap:6px;font-size:var(--f1);color:var(--sub);margin:12px 0}
+.sync i{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 8px #30d158;animation:blink 2s infinite}
+.off{display:grid;gap:4px;padding:16px;font-size:var(--f2);color:var(--sub)}.off b{color:var(--ink);font:700 var(--f3)/1.4 Pretendard,sans-serif}.off span{font-family:Pretendard,sans-serif}
+.evr{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.evr .dt2{width:56px;height:56px;border-radius:14px;background:var(--c1);color:var(--on);display:grid;place-items:center;align-content:center;line-height:1;transition:background .9s}.evr .dt2 b{font:800 var(--n3)/1 var(--num)}.evr .dt2 small{font-size:10px;margin-top:2px}
+.evr>span:last-child{display:grid;gap:2px}.evr b{font-size:var(--f3)}.evr small{font-size:var(--f1);color:var(--sub)}
+.none{display:grid;gap:2px;padding:16px;text-align:center;font-size:var(--f3)}.none small{font-size:var(--f1);color:var(--sub)}
+.offh{display:grid;gap:6px;margin:26px 0 22px;position:relative}.offh b{font-size:var(--f4);line-height:1.35}.offh span{font-size:var(--f2);opacity:.8}
+.rdays{overflow-x:auto;scrollbar-width:none}.rdays .day{flex:0 0 58px}
+.player{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.watch{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:14px;text-align:left}
+.watch .wi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c1);color:var(--on);font-size:16px;transition:background .9s}
+.watch b{display:block;font-size:var(--f3)}.watch small{font-size:var(--f1);color:var(--sub)}.watch .cv{margin-left:auto;color:var(--sub);font-size:var(--f4)}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:var(--f2);font-weight:700;color:var(--sub);white-space:nowrap}
+.fchips button.on{background:var(--ink);color:#111;border-color:transparent}
+</style>
+
+<style>
+.me{display:flex;align-items:center;gap:14px;padding:18px;margin-top:4px}
+.list{overflow:hidden;margin-top:12px}
+.list button,.list label{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;padding:0 16px;border-bottom:1px solid var(--line);font-size:var(--f3);cursor:pointer}
+.list>:last-child{border:0}
+.list span{color:var(--sub);font-size:var(--f2)}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px 28px;background:color-mix(in oklab,var(--bg) 86%,transparent);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border-top:1px solid var(--line);z-index:30}
+.tabs::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:9px;background:rgba(255,255,255,.85)}
+.tabs button{position:relative;z-index:1;display:grid;justify-items:center;gap:4px;font-size:11px;line-height:1;font-weight:600;color:var(--sub);min-height:52px;align-content:center;transition:color .25s}
+.tabs svg{width:24px;height:24px;transition:transform .25s,color .25s}
+.tabs button.on{color:var(--ink);font-weight:800}
+.tabs button.on svg{color:var(--c1);transform:translateY(-1px)}
+.tabs button.on svg path,.tabs button.on svg rect,.tabs button.on svg circle{fill:color-mix(in oklab,var(--c1) 22%,transparent)}
+.tabs .ind{position:absolute;left:8px;top:-1px;height:2px;width:calc((100% - 16px)/5);transition:transform .4s cubic-bezier(.3,1.2,.5,1);z-index:2}
+.tabs .ind::after{content:"";position:absolute;left:50%;top:0;width:28px;height:2px;margin-left:-14px;border-radius:2px;background:var(--c1);box-shadow:0 0 12px var(--c1);transition:background .9s}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;transition:opacity .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:color-mix(in oklab,var(--c2) 14%,#121218);border-radius:30px 30px 0 0;padding:10px 20px 32px;z-index:41;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);border-top:1px solid var(--line)}
+.sheet.on{transform:none}.sheet-bg.on{opacity:1}
+.grab{width:40px;height:5px;border-radius:9px;background:#3a3a45;margin:0 auto 6px}
+.sheet h2{margin:8px 0 4px;font-size:var(--f4);letter-spacing:-.02em}
+.sizes{display:flex;gap:8px;margin:8px 0 18px}
+.sizes button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font:800 var(--n1)/1 var(--num)}
+.sizes button.on{border-color:var(--c1);background:color-mix(in oklab,var(--c1) 22%,var(--card))}
+.ci{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci .th{width:56px;height:56px;border-radius:12px;background:color-mix(in oklab,var(--t1) 35%,#1b1b22);display:grid;place-items:center}
+.ci .th svg{width:80%;height:80%}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:10px;background:var(--card2);font-weight:800}
+.qty b{min-width:20px;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0}
+.lg{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lg label{min-height:40px;padding:0 12px;border-radius:10px;background:var(--card2);display:flex;align-items:center;font-size:var(--f2);font-weight:700;cursor:pointer}
+.lg input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+
+<script>
+{
+const T=[
+ {id:'t1',name:'T1',ko:'티원',c1:'#E4002B',c2:'#3A0010',tn:'#fff',line:'LCK의 상징 같은 팀'},
+ {id:'gen',name:'GEN',ko:'젠지',c1:'#B8962E',c2:'#2B2208',tn:'#111',line:'금빛 군단'},
+ {id:'hle',name:'HLE',ko:'한화생명e스포츠',c1:'#F37321',c2:'#3D1A05',tn:'#fff',line:'오렌지 물결'},
+ {id:'dk',name:'DK',ko:'디플러스 기아',c1:'#18C3B0',c2:'#062E2B',tn:'#062E2B',line:'민트빛 운영의 팀'},
+ {id:'kt',name:'KT',ko:'KT 롤스터',c1:'#B0101C',c2:'#1A1A1A',tn:'#fff',line:'통신사 더비의 한 축'},
+ {id:'drx',name:'DRX',ko:'DRX',c1:'#3B5BFF',c2:'#0B1240',tn:'#fff',line:'푸른 언더독'},
+ {id:'bfx',name:'BFX',ko:'BNK 피어엑스',c1:'#FFC72C',c2:'#3A2A00',tn:'#1a1400',line:'부산을 연고로 하는 팀'},
+ {id:'ns',name:'NS',ko:'농심 레드포스',c1:'#F0383F',c2:'#3A0A0C',tn:'#fff',line:'붉은 레드포스'},
+ {id:'bro',name:'BRO',ko:'브리온',c1:'#00A65A',c2:'#032A17',tn:'#fff',line:'초록빛 성장의 팀'},
+ {id:'dnf',name:'DNF',ko:'DN 프릭스',c1:'#5AA9FF',c2:'#0C2340',tn:'#0C2340',line:'하늘빛 프릭스'}
+];
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const RANK=[2,1,3,4,5,7,6,8,9,10],WIN=[8,9,7,6,5,4,5,3,2,1];
+const DAYS=[{d:'목',n:22},{d:'금',n:23},{d:'토',n:24},{d:'일',n:25},{d:'수',n:28}];
+const M=[[0,'17:00','t1','gen'],[0,'19:30','hle','dk'],[1,'17:00','kt','drx'],[1,'19:30','bfx','ns'],[2,'15:00','bro','dnf'],[2,'17:30','t1','hle'],[3,'15:00','gen','kt'],[3,'17:30','dk','bro'],[4,'17:00','drx','dnf'],[4,'19:30','ns','t1']].map(([day,time,a,b],i)=>({day,time,a,b,live:i===4}));
+const LCKP=[
+ ['LCK 윈드브레이커',129000,90300,'의류','jacket','#1b1b22',1],['LCK 로고 반다나',14900,10430,'액세서리','bandana','#111',0],
+ ['[블라인드백] LCK 빈티지 컴퓨터 키링',8900,6230,'액세서리','pc','#d9d4c7',0],['[블라인드백] LCK 패키지 쉐이커 키링',9900,6930,'액세서리','key','#e9e9ef',0],
+ ['LCK 심볼 반팔티_화이트',32000,22400,'의류','tee','#f2f2f5',1],['LCK 심볼 반팔티_블랙',32000,22400,'의류','tee','#141418',1],
+ ['LCK 카라비너 2종',10500,7350,'액세서리','carab','#c9c9d2',0],['26 LCK 트로피 메탈 키링',12000,8400,'액세서리','trophy','#d6b45a',0],
+ ['LCK 팀패치',10000,0,'패치','patch','#1b1b22',0],['LCK 우승패치',14000,0,'패치','patch','#c9a646',0],
+ ['LCK 태블릿 메탈 파우치',32000,22400,'액세서리','pouch','#b9bcc6',0],['LCK 메탈 짐색',36000,25200,'액세서리','gym','#b9bcc6',0],
+ ['LCK 베이직 워싱볼캡',32000,22400,'액세서리','cap','#3a3f4a',0],['LCK 장패드',18000,0,'문구·보관','pad','#141418',0,1],
+ ['LCK 바시티 자켓',99000,0,'의류','jacket','#20202a',1,1],['LCK 6공 다이어리',18000,0,'문구·보관','diary','#141418',0,1],
+ ['LCK 보텍스 반팔티 멜란지그레이',32000,0,'의류','tee','#9a9aa3',1,1],['LCK 보텍스 반팔티 블랙',32000,0,'의류','tee','#141418',1,1],
+ ['LCK 카라비너 스트랩',12900,0,'액세서리','carab','#141418',0,1],['25 LCK 트로피 메탈 키링',12000,0,'액세서리','trophy','#c9c9d2',0,1],
+ ['LCK 아이콘 세트 뱃지',12000,0,'액세서리','pins','#e9e9ef',0,1],['LCK 응원 머플러',15000,0,'액세서리','muffler','#141418',0,1],
+ ['LCK 카드홀더 세트',13000,0,'문구·보관','card','#e9e9ef',0,1],['LCK 베이직 로고 볼캡',32000,0,'액세서리','cap','#141418',0,1]
+].map(([n,p,s,c,k,col,size,out],i)=>({id:'lck|'+i,n,p,s,c,k,col,size:!!size,out:!!out}));
+const TEAMP=[
+ ['t1','T1 2026 LCK 유니폼 저지 화이트 (논 마킹 버전)',129000,0,'tee','#f2f2f5',1,'KREAM 발매가'],
+ ['t1','T1 2026 LCK 유니폼 자켓 블랙 (논 마킹 버전)',null,0,'jacket','#141418',1,'KREAM'],
+ ['t1','2025 월드 챔피언 T1 티버 열쇠고리 (무작위)',23900,4,'key','#E4002B',0,'무신사 · 라이엇 스토어'],
+ ['gen','2026 Worlds Official Player Jacket',189000,0,'jacket','#efe9dc',1,'무신사'],
+ ['gen','2026 Worlds Official Player Jersey',99000,0,'tee','#efe9dc',1,'무신사'],
+ ['gen','2026 1st Official Player Jacket',189000,0,'jacket','#141418',1,'무신사'],
+ ['gen','2026 2nd Official Player Jacket',189000,0,'jacket','#B8962E',1,'무신사'],
+ ['gen','2026 2nd Official Player Jersey',99000,0,'tee','#B8962E',1,'무신사'],
+ ['gen','젠지 블랙 에디션 세트 (맥세이프 레더케이스 + 맥세이프 카드지갑)',59900,0,'case','#141418',0,'무신사 · 페스티버'],
+ ['gen','[Gen.G 컬래버] Chovy EDP 50ml',29900,40,'perfume','#B8962E',0,'무신사 스탠다드 뷰티'],
+ ['gen','[Gen.G 컬래버] Ruler EDP 50ml',29900,40,'perfume','#8a6d1f',0,'무신사 스탠다드 뷰티'],
+ ['gen','[2종구성] 젠지 쵸비 유니폼 자켓 에어팟 하드 케이스 + 키링 에디션',22900,0,'case','#B8962E',0,'무신사 · 페스티버'],
+ ['hle','무신사 x HLE 26 하드쉘 윈드브레이커',125300,30,'jacket','#F37321',1,'무신사'],
+ ['hle','무신사 x HLE 26 롱 슬리브 저지',69300,30,'tee','#e7e7ea',1,'무신사'],
+ ['hle','무신사 x HLE 26 바시티 재킷',118300,30,'jacket','#141418',1,'무신사'],
+ ['hle','[한화생명e스포츠] 유니폼 반팔 티셔츠(Two_tone)',39900,0,'tee','#F37321',1,'무신사 · 스파오'],
+ ['hle','[한화생명e스포츠] 트랙 재킷(Black)',69900,0,'jacket','#141418',1,'무신사 · 스파오'],
+ ['hle','[한화생명e스포츠] 반팔 파자마',39900,0,'pajama','#F37321',1,'무신사 · 스파오'],
+ ['hle','한화생명e스포츠 블랙 에디션 2종 세트 (맥세이프 레더케이스 + 맥세이프 카드지갑)',59900,0,'case','#141418',0,'무신사 · 페스티버'],
+ ['dk','Dplus KIA X 뉴에라 모자 키 홀더',29000,0,'key','#18C3B0',0,'무신사 · 디플러스'],
+ ['dk','[KREAM 단독] 디플러스 기아 x 메아 데님 유니폼 하프 셔츠 블랙',119000,0,'tee','#141418',1,'KREAM'],
+ ['kt','KT 롤스터 2026 LCK 유니폼 (뉴발란스)',null,0,'tee','#B0101C',1,'KT 롤스터 공식 채널'],
+ ['drx','키움 DRX 2026 S1 어센틱 홈 저지',null,0,'tee','#f2f2f5',1,'키움 DRX 공식 채널'],
+ ['bfx','BNK 피어엑스 2026 LCK 어센틱 저지',null,0,'tee','#FFC72C',1,'무신사 · 피어엑스 공식 스토어'],
+ ['ns','농심 레드포스 2026 킥오프 저지',null,0,'tee','#F0383F',1,'농심 레드포스 공식 채널'],
+ ['ns','농심 레드포스 플레이어 윈드브레이커',null,0,'jacket','#141418',1,'농심 레드포스 공식 채널'],
+ ['bro','한진 브리온 2026 유니폼 패키지',null,0,'pack','#00A65A',0,'한진 브리온 공식 채널']
+].map(([t,n,p,off,k,col,size,src],i)=>({id:'tp|'+i,t,n,p,off,k,col,size:!!size,src}));
+const LCKCAT=['전체','의류','액세서리','패치','문구·보관'];
+const STORE_URL='https://lckstore.com/category/all/52/';
+function lckSvg(k,col,label='LCK'){
+  const hx=col.replace('#',''),f=hx.length===3?hx.split('').map(c=>c+c).join(''):hx,lum=(parseInt(f.slice(0,2),16)*299+parseInt(f.slice(2,4),16)*587+parseInt(f.slice(4,6),16)*114)/1000,ink=lum<140?'#fff':'#141418',w=`<text x="50" y="%Y" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="%S" fill="${ink}">${label}</text>`,L=(y,sz)=>w.replace('%Y',y).replace('%S',sz);
+  const S={
+   tee:`<path d="M32 16l-22 12 8 16 10-5v47h44V39l10 5 8-16-22-12c-2 6-9 9-18 9s-16-3-18-9z" fill="${col}" stroke="#555" stroke-width="1"/>${L(56,16)}`,
+   jacket:`<path d="M32 14l-22 14 6 52h12V40h44v40h12l6-52-22-14c-3 5-9 8-18 8s-15-3-18-8z" fill="${col}" stroke="#555" stroke-width="1"/><path d="M50 22v62" stroke="${ink}" stroke-width="2" opacity=".5"/>${L(54,12)}`,
+   bandana:`<path d="M12 30h76L50 84z" fill="${col}" stroke="#555"/><path d="M20 36h60L50 76z" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>${L(52,14)}`,
+   pc:`<path d="M60 12v12" stroke="#bbb" stroke-width="3"/><circle cx="60" cy="10" r="5" fill="none" stroke="#bbb" stroke-width="3"/><rect x="28" y="24" width="64" height="48" rx="6" fill="${col}"/><rect x="34" y="30" width="52" height="34" rx="3" fill="#2a4a3a"/><rect x="36" y="74" width="48" height="12" rx="3" fill="${col}"/><text x="60" y="52" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="12" fill="#7CFFB2">LCK</text>`,
+   key:`<circle cx="50" cy="14" r="6" fill="none" stroke="#bbb" stroke-width="3"/><path d="M50 20v8" stroke="#bbb" stroke-width="3"/><rect x="24" y="28" width="52" height="60" rx="10" fill="${col}" stroke="#888"/><rect x="30" y="34" width="40" height="48" rx="6" fill="none" stroke="#999" stroke-dasharray="2 3"/>${L(64,18)}`,
+   carab:`<path d="M36 18a14 14 0 0 1 28 0v58a14 14 0 0 1-28 0z" fill="none" stroke="${col}" stroke-width="7"/><path d="M36 30v34" stroke="#888" stroke-width="3"/>`,
+   trophy:`<path d="M32 14h36v18a18 18 0 0 1-36 0z" fill="${col}"/><path d="M32 18H22a10 10 0 0 0 10 14M68 18h10a10 10 0 0 1-10 14" fill="none" stroke="${col}" stroke-width="4"/><path d="M46 50h8v14h-8z" fill="${col}"/><rect x="34" y="64" width="32" height="10" rx="2" fill="${col}"/><circle cx="50" cy="8" r="4" fill="none" stroke="#bbb" stroke-width="2.5"/>`,
+   patch:`<path d="M50 10l32 12v26c0 20-14 32-32 40-18-8-32-20-32-40V22z" fill="${col}" stroke="#ddd" stroke-width="3" stroke-dasharray="4 3"/>${L(56,20)}`,
+   pouch:`<rect x="14" y="24" width="72" height="54" rx="8" fill="${col}"/><path d="M14 36h72" stroke="#777" stroke-width="2"/><rect x="20" y="22" width="60" height="6" rx="3" fill="#888"/>${L(64,16)}`,
+   gym:`<path d="M22 14h56l-6 74H28z" fill="${col}"/><path d="M22 14l-6-4M78 14l6-4" stroke="#666" stroke-width="3"/><path d="M28 14l22 16 22-16" fill="none" stroke="#666" stroke-width="3"/>${L(64,18)}`,
+   cap:`<path d="M18 62c0-22 14-36 32-36s32 14 32 36z" fill="${col}"/><path d="M14 62h56c8 0 16 4 18 8H14z" fill="${col}" stroke="#555"/><circle cx="50" cy="26" r="3" fill="#555"/>${L(54,16)}`,
+   pad:`<rect x="6" y="30" width="88" height="40" rx="6" fill="${col}" stroke="#555"/>${L(56,16)}`,
+   diary:`<rect x="24" y="12" width="52" height="76" rx="5" fill="${col}" stroke="#555"/><path d="M24 22h-6M24 32h-6M24 42h-6M24 52h-6M24 62h-6M24 72h-6" stroke="#bbb" stroke-width="3"/>${L(56,18)}`,
+   pins:`<circle cx="32" cy="38" r="16" fill="#e4002b"/><circle cx="68" cy="38" r="16" fill="#3b5bff"/><circle cx="50" cy="70" r="16" fill="#ffc72c"/><circle cx="32" cy="38" r="16" fill="none" stroke="#fff" stroke-width="2"/>`,
+   muffler:`<path d="M10 40h80v20H10z" fill="${col}"/><path d="M10 40h80v4H10zM10 56h80v4H10z" fill="#c9a646"/><path d="M12 60v8M18 60v8M24 60v8M76 60v8M82 60v8M88 60v8" stroke="${col}" stroke-width="3"/>${L(55,13)}`,
+   case:`<rect x="30" y="20" width="40" height="64" rx="10" fill="${col}" stroke="#555"/><circle cx="50" cy="46" r="11" fill="none" stroke="${ink}" stroke-width="2" opacity=".5"/>${L(72,12)}`,
+   perfume:`<rect x="44" y="12" width="12" height="10" rx="2" fill="#bbb"/><rect x="28" y="24" width="44" height="62" rx="10" fill="${col}" opacity=".9" stroke="#888"/><rect x="34" y="30" width="32" height="50" rx="6" fill="#fff" opacity=".12"/>${L(62,14)}`,
+   pajama:`<path d="M32 14l-20 12 7 14 9-4v24h44V36l9 4 7-14-20-12c-2 5-9 8-18 8s-16-3-18-8z" fill="${col}" stroke="#555"/><path d="M28 60h44v28H54l-4-18-4 18H28z" fill="${col}" stroke="#555"/>${L(46,12)}`,
+   pack:`<rect x="16" y="24" width="68" height="60" rx="6" fill="${col}" stroke="#555"/><path d="M16 38h68" stroke="#777" stroke-width="2"/><path d="M40 24v-6h20v6" fill="none" stroke="#888" stroke-width="3"/>${L(66,16)}`,
+   card:`<rect x="20" y="22" width="60" height="40" rx="6" fill="${col}" stroke="#888" transform="rotate(-8 50 42)"/><rect x="22" y="36" width="60" height="40" rx="6" fill="#1b1b22" stroke="#888"/><text x="52" y="61" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="14" fill="#fff">LCK</text>`
+  };
+  return `<svg viewBox="0 0 100 100">${S[k]||S.key}</svg>`;
+}
+const KINDS=[{k:'jersey',n:'2026 홈 유니폼',p:89000,size:1},{k:'stick',n:'공식 응원봉',p:45000},{k:'muffler',n:'응원 머플러',p:32000},{k:'cap',n:'로고 볼캡',p:39000},{k:'key',n:'아크릴 키링',p:12000}];
+const MEET=[{t:'t1',m:2,d:21,w:'토',ti:'2026 팬미팅',pl:'서울 · 공연장'},{t:'gen',m:2,d:28,w:'토',ti:'시즌 오프닝 팬데이',pl:'서울 · 팬 라운지'},{t:'hle',m:3,d:7,w:'토',ti:'팬 사인회',pl:'서울 · 팝업 스토어'},{t:'dk',m:3,d:14,w:'토',ti:'선수단 팬미팅',pl:'서울 · 소극장'},{t:'bfx',m:3,d:21,w:'토',ti:'부산 홈 팬데이',pl:'부산 · 전시장'}];
+const VBASE={t1:4820,gen:3110,hle:2240,dk:1980,kt:1420,drx:1260,bfx:890,ns:760,bro:640,dnf:580};
+const app=document.getElementById('app'),scr=document.getElementById('screen'),tabs=document.getElementById('tabs'),toastEl=document.getElementById('toast');
+let rday='',sseg='lck',lcat='전체',hideOut=false,fav=null,view='home',prev='teams',detail=null,day=2,onlyMine=false,gseg='sched',fseg='vote',sf='mine',myVote=null,applied=new Set(),cart=[],LOGO={},sel=null;
+try{fav=localStorage.getItem('lck-fav');if(!byId[fav])fav=null;LOGO=JSON.parse(localStorage.getItem('lck-logos')||'{}')}catch(e){}
+const DEF={gen:'logos/gen.png',hle:'logos/hle.png',dnf:'logos/dnf.png',ns:'logos/ns.png',bfx:'logos/bfx.png',kt:'logos/kt.png',t1:'logos/t1.png',drx:'logos/drx.png',bro:'logos/bro.png',dk:'logos/dk.png'},LITE=new Set(['hle','ns','drx','bro','dk']);
+const logoOf=id=>LOGO[id]||DEF[id];
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const vars=t=>`--t1:${t.c1};--t2:${t.c2};--tn:${t.tn}`;
+const badge=(t,s=44)=>`<span class="badge ${LOGO[t.id]?'up':''} ${logoOf(t.id)?'logo':''} ${logoOf(t.id)&&!LOGO[t.id]&&LITE.has(t.id)?'lite':''}" style="${vars(t)};width:${s}px;height:${s}px;font-size:${Math.round(s*.36)}px;border-radius:${Math.round(s*.3)}px">${logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="${t.name}">`:t.name}</span>`;
+const chev='<span aria-hidden="true">›</span>';
+const I={cart:'<path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',teams:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',games:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',fan:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',shop:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'};
+const svg=(p,w=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+function prodSvg(k,t){
+  const a=t.c1,b=t.c2,n=t.name;
+  if(k==='jersey')return `<svg viewBox="0 0 100 100"><path d="M30 14l-20 12 8 18 10-5v47h44V39l10 5 8-18-20-12c-3 7-10 11-20 11s-17-4-20-11z" fill="${a}"/><path d="M30 14c3 7 10 11 20 11s17-4 20-11l-4-2c-3 6-9 9-16 9s-13-3-16-9z" fill="${b}"/><path d="M28 60h44v6H28z" fill="${b}" opacity=".6"/><text x="50" y="54" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="16" fill="${t.tn}">${n}</text></svg>`;
+  if(k==='stick')return `<svg viewBox="0 0 100 100"><circle cx="50" cy="34" r="24" fill="${a}" opacity=".35"/><circle cx="50" cy="34" r="18" fill="${a}"/><circle cx="44" cy="28" r="6" fill="#fff" opacity=".5"/><rect x="45" y="52" width="10" height="38" rx="4" fill="${b}"/><rect x="43" y="50" width="14" height="6" rx="2" fill="#ddd"/></svg>`;
+  if(k==='muffler')return `<svg viewBox="0 0 100 100"><path d="M10 40h80v20H10z" fill="${a}"/><path d="M10 40h80v4H10zM10 56h80v4H10z" fill="${b}"/><path d="M12 60v8M18 60v8M24 60v8M76 60v8M82 60v8M88 60v8" stroke="${a}" stroke-width="3"/><text x="50" y="55" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${t.tn}">${n} FOREVER</text></svg>`;
+  if(k==='cap')return `<svg viewBox="0 0 100 100"><path d="M18 62c0-22 14-36 32-36s32 14 32 36z" fill="${a}"/><path d="M14 62h56c8 0 16 4 18 8H14z" fill="${b}"/><circle cx="50" cy="26" r="3" fill="${b}"/><text x="50" y="54" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="16" fill="${t.tn}">${n}</text></svg>`;
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="16" r="7" fill="none" stroke="#ccc" stroke-width="3"/><path d="M50 23v8" stroke="#ccc" stroke-width="3"/><rect x="26" y="31" width="48" height="56" rx="12" fill="${a}"/><rect x="26" y="31" width="48" height="56" rx="12" fill="url(#g)" opacity=".4"/><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><text x="50" y="66" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="20" fill="${t.tn}">${n}</text></svg>`;
+}
+function paint(t){document.documentElement.style.setProperty('--c1',t?t.c1:'#7C5CFF');app.style.setProperty('--c1',t?t.c1:'#7C5CFF');app.style.setProperty('--c2',t?t.c2:'#2B1F66');app.style.setProperty('--on',t?t.tn:'#fff')}
+function setFav(id,ev){
+  const t=byId[id];fav=id;sf='mine';
+  try{localStorage.setItem('lck-fav',id)}catch(e){}
+  const r=app.getBoundingClientRect(),x=ev?ev.clientX-r.left:r.width/2,y=ev?ev.clientY-r.top:r.height/2;
+  const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
+  closeSheet();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render();toast(`${t.name} 응원 테마로 바뀌었어요`)},50);return}
+  // 연출: 조명이 꺼짐 → 양쪽 스포트라이트가 가운데로 모임 → 엠블럼 등장 + 빛의 파동 → 팀 이름 → 팀 색으로 물듦
+  const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
+  fx.innerHTML=`<div class="dim"></div><div class="beam l"></div><div class="beam r"></div><div class="glow"></div>
+   <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+   <div class="em">${badge(t,112)}</div>
+   <div class="tx"><b>${t.name}</b><span>${t.ko}</span><em>응원을 시작해요</em></div><div class="flash"></div>`;
+  app.appendChild(fx);
+  const A=(sel,k,o)=>{const el=typeof sel==='string'?fx.querySelector(sel):sel;return el.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...o})};
+  A('.dim',[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2200,easing:'ease-in-out'});
+  A('.beam.l',[{transform:'rotate(-38deg)',opacity:0},{transform:'rotate(-14deg)',opacity:.9,offset:.35},{transform:'rotate(-12deg)',opacity:.7,offset:.75},{opacity:0}],{duration:2000,delay:120});
+  A('.beam.r',[{transform:'rotate(38deg)',opacity:0},{transform:'rotate(14deg)',opacity:.9,offset:.35},{transform:'rotate(12deg)',opacity:.7,offset:.75},{opacity:0}],{duration:2000,delay:120});
+  A('.glow',[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.4},{opacity:.8,offset:.75},{transform:'scale(1.3)',opacity:0}],{duration:1900,delay:300});
+  A('.em',[{transform:'scale(.6) translateY(16px)',opacity:0,filter:'blur(12px) brightness(2)'},{transform:'scale(1.04)',opacity:1,filter:'blur(0) brightness(1.2)',offset:.35},{transform:'scale(1)',opacity:1,filter:'none',offset:.78},{transform:'scale(.96) translateY(-6px)',opacity:0}],{duration:1900,delay:380});
+  fx.querySelectorAll('.ring').forEach((r,i)=>A(r,[{transform:'scale(.4)',opacity:0},{opacity:.9,offset:.15},{transform:'scale(3.2)',opacity:0}],{duration:1300,delay:620+i*180,easing:'cubic-bezier(.1,.6,.3,1)'}));
+  A('.tx b',[{clipPath:'inset(0 100% 0 0)',transform:'translateY(6px)'},{clipPath:'inset(0 0 0 0)',transform:'none',offset:.35},{clipPath:'inset(0 0 0 0)',offset:.8},{clipPath:'inset(0 0 0 0)',opacity:0}],{duration:1700,delay:620});
+  A('.tx span',[{opacity:0,transform:'translateY(8px)'},{opacity:.85,transform:'none',offset:.3},{opacity:.85,offset:.8},{opacity:0}],{duration:1500,delay:800});
+  A('.tx em',[{opacity:0,letterSpacing:'.4em'},{opacity:1,letterSpacing:'.12em',offset:.35},{opacity:1,offset:.8},{opacity:0}],{duration:1500,delay:860});
+  A('.flash',[{opacity:0},{opacity:.35,offset:.1},{opacity:0}],{duration:600,delay:620,easing:'ease-out'});
+  // 가운데에서 팀 색이 부드럽게 퍼지며 앱이 물듦
+  const ar=app.getBoundingClientRect(),R2=Math.hypot(ar.width,ar.height)/2+40,w=document.createElement('div');w.className='wipe';
+  Object.assign(w.style,{left:ar.width/2-R2+'px',top:ar.height*.42-R2+'px',width:R2*2+'px',height:R2*2+'px',background:`radial-gradient(circle,${t.c1}cc,${t.c2}aa 55%,transparent 72%)`});
+  app.appendChild(w);
+  w.animate([{transform:'scale(0)',opacity:0},{transform:'scale(.6)',opacity:.9,offset:.4},{transform:'scale(1.15)',opacity:0}],{duration:1500,delay:900,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'}).onfinish=()=>w.remove();
+  setTimeout(()=>fx.remove(),2500);
+  setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},1150);
+  app.animate([{transform:'scale(1)'},{transform:'scale(.99)'},{transform:'scale(1)'}],{duration:600,delay:1100,easing:'ease-out'});
+  setTimeout(()=>toast(`${t.name} 응원 테마로 바뀌었어요`),2300);
+}
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1800)}
+const cartN=()=>cart.reduce((s,c)=>s+c.q,0);
+const topbar=(title)=>`<div class="top">${title}<div class="acts">${view==='shop'?`<button class="ic" data-cart aria-label="장바구니">${svg(I.cart)}${cartN()?`<span class="cnt">${cartN()}</span>`:''}</button>`:''}<button data-go="my" aria-label="MY">${fav?badge(byId[fav],40):`<span class="ic">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</span>`}</button></div></div>`;
+function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span><span class="nm">${t.name}</span><br><span class="ko">${pick?t.ko:`${RANK[i]}위 · ${WIN[i]}승 ${10-WIN[i]}패`}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
+function matchRow(m,showDay){
+  const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav);
+  if(m.live)return `<button class="card match live-row" data-livesheet><span class="time">${m.time}${showDay?`<small>1.${DAYS[m.day].n} (${DAYS[m.day].d})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox"><i class="lvs" data-lv="sets">${LV.sets[0]} : ${LV.sets[1]}</i><small>세트 스코어</small></span>${b.name}${badge(b,30)}</span><span class="res"><span class="live">LIVE</span>${chev}</span><span class="lvline"><span>지금 <b data-lv="game">${LV.game}세트</b> 진행 중 · 경기 시간 <b data-lv="clock">${clock()}</b></span><span data-lv="lead">${leadTxt()}</span></span><span class="hint">눌러서 실시간 기록 보기 · 3판 중 2판 먼저 이기면 승리</span></button>`;
+  return `<button class="card match ${mine?'mine':''}" style="--ma:${a.c1};--mb:${b.c1}" data-team="${mine?fav:m.a}"><span class="time">${m.time}${showDay?`<small>1.${DAYS[m.day].n} (${DAYS[m.day].d})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox"><i>vs</i><small>경기 예정</small></span>${b.name}${badge(b,30)}</span><span class="res">${mine?'<span class="pill">내 팀</span>':''}${chev}</span></button>`;
+}
+let REAL={updatedAt:'2026-12-11T09:50:00+09:00',status:'offseason',headline:'2027 시즌 준비 중 · LCK컵 일정 발표 전',matches:[],events:[{date:'2026-12-16',title:'2026 LCK 어워드',place:'서울 치지직 롤파크',note:'올해의 선수·포지션별 올해의 선수 시상'}]};
+const WD=['일','월','화','수','목','금','토'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayStr=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dLabel=s=>{const d=pd(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`};
+const dShort=s=>{const d=pd(s);return {w:WD[d.getDay()],n:d.getDate(),m:d.getMonth()+1}};
+const upd=()=>{const d=new Date(REAL.updatedAt);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const rMatches=()=>(REAL.matches||[]).filter(m=>byId[m.a]&&byId[m.b]).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+const nextReal=(team)=>rMatches().find(m=>m.state!=='done'&&(!team||m.a===team||m.b===team));
+const nextEvent=()=>(REAL.events||[]).filter(e=>e.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+let CD_END=Date.now();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function realRow(m,showDay){
+  const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav),sc=Array.isArray(m.score)?m.score:null;
+  const mid=m.state==='upcoming'?`<i>vs</i><small>경기 예정</small>`:`<i class="lvs">${sc?esc(sc[0])+' : '+esc(sc[1]):'vs'}</i><small>${m.state==='live'?'지금 세트 스코어':'최종 세트 스코어'}</small>`;
+  const tag=m.state==='live'?'<span class="live">LIVE</span>':m.state==='done'?'<span class="pill" style="background:rgba(255,255,255,.08)">종료</span>':mine?'<span class="pill">내 팀</span>':'';
+  return `<button class="card match ${mine?'mine':''} ${m.state==='live'?'live-row':''}" style="--ma:${a.c1};--mb:${b.c1}" ${m.state==='live'?`data-watch="${esc(m.date+'|'+m.time+'|'+m.a)}"`:`data-team="${mine?fav:m.a}"`}><span class="time">${esc(m.time)}${showDay?`<small>${dShort(m.date).m}.${dShort(m.date).n} (${dShort(m.date).w})</small>`:''}</span><span class="teams">${badge(a,30)}${a.name}<span class="sbox">${mid}</span>${b.name}${badge(b,30)}</span><span class="res">${tag}${chev}</span>${m.state==='live'?`<span class="hint">눌러서 앱 안에서 중계 보기 ▶ · ${esc(m.stage||'')}</span>`:m.stage?`<span class="hint">${esc(m.stage)}</span>`:''}</button>`;
+}
+const SOOP_EMBED='https://play.sooplive.co.kr/aflol/embed',SOOP_PAGE='https://www.sooplive.co.kr/station/aflol';
+function watchSheet(m){
+  const a=m&&byId[m.a],b=m&&byId[m.b];
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h2>${m?`${a.name} vs ${b.name}`:'LCK 공식 중계'}</h2>${m&&m.state==='live'?'<span class="live">LIVE</span>':''}</div>
+  <p class="lead" style="margin:0 0 12px">SOOP LCK 공식 방송국 중계를 앱 안에서 봐요</p>
+  <div class="player"><iframe src="${SOOP_EMBED}" title="LCK 공식 중계" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe></div>
+  ${m&&m.score?`<div class="card lvnow"><span>세트 스코어</span><b>${a.name} ${esc(m.score[0])} : ${esc(m.score[1])} ${b.name}</b></div>`:''}
+  <p class="note" style="margin-top:10px;text-align:left">방송이 없을 때는 '방송 중이 아님' 화면이 나와요. 화면이 안 뜨면 아래 버튼으로 SOOP에서 열 수 있어요.</p>
+  <a class="btn ghost" style="margin-top:10px;text-decoration:none" href="${SOOP_PAGE}" target="_blank" rel="noopener">SOOP에서 열기 ›</a>`);
+}
+const watchCard=()=>`<button class="card watch" data-watch=""><span class="wi">▶</span><span><b>LCK 공식 중계 보기</b><small>SOOP LCK 방송국 · 앱 안에서 재생</small></span><span class="cv">›</span></button>`;
+const syncLine=()=>`<p class="sync"><i></i>실시간 정보 · 마지막 확인 ${upd()} · 10분마다 자동 업데이트</p>`;
+function offCard(){
+  const ev=(REAL.events||[]).filter(e=>e.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<div class="card off"><b>${esc(REAL.headline||'다음 경기 일정 발표 전')}</b><span>LCK 경기 일정이 발표되면 이 화면에 자동으로 나타나요.</span></div>
+  ${ev.length?`<div class="sec"><h2>다가오는 LCK 소식<small>경기는 아니지만 열리는 행사예요</small></h2></div>${ev.map(e=>`<div class="card evr"><span class="dt2"><b>${dShort(e.date).n}</b><small>${dShort(e.date).m}월 · ${dShort(e.date).w}</small></span><span><b>${esc(e.title)}</b><small>${esc(e.place||'')}${e.note?' · '+esc(e.note):''}</small></span></div>`).join('')}`:''}`;
+}
+const LIVE_M=M.find(m=>m.live);
+const cdText=()=>{let r=Math.max(0,Math.floor((CD_END-Date.now())/1000));const d=Math.floor(r/86400);r%=86400;const p=n=>String(n).padStart(2,'0');return `${d?d+'일 ':''}${p(Math.floor(r/3600))}:${p(Math.floor(r%3600/60))}:${p(r%60)}`};
+setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cdText()),1000);
+const LV={sets:[1,0],game:2,sec:23*60+41,k:[9,7],g:[41.2,39.8],tw:[4,3],dr:[2,1],feed:[]};
+const clock=()=>`${String(Math.floor(LV.sec/60)).padStart(2,'0')}:${String(LV.sec%60).padStart(2,'0')}`;
+const leadTxt=()=>{const d=LV.g[0]-LV.g[1],t=byId[d>=0?LIVE_M.a:LIVE_M.b].name,v=Math.round(Math.abs(d)*1000);return v<500?'두 팀이 비슷해요':`${t}가 골드 ${v.toLocaleString('ko-KR')} 앞섬`};
+const goldTxt=()=>{const d=LV.g[0]-LV.g[1];return (d>=0?byId[LIVE_M.a].name:byId[LIVE_M.b].name)+' +'+Math.abs(d).toFixed(1)+'k'};
+const EV=[['가 상대 선수를 처치했어요',1],['가 포탑을 부쉈어요',2],['가 드래곤을 잡았어요 (팀 전체 능력 강화)',3],['가 상대 선수를 처치했어요',1],['가 상대 선수를 처치했어요',1],['가 전령을 얻었어요 (포탑 부수기 도움)',4]];
+function liveTick(){
+  LV.sec+=7;
+  for(const i of [0,1])LV.g[i]+=0.12+Math.random()*0.18;
+  if(Math.random()<.35){const side=Math.random()<.52?0:1,[nm,t]=EV[Math.floor(Math.random()*EV.length)];
+    if(t===1){LV.k[side]++;LV.g[side]+=.3}if(t===2)LV.tw[side]++;if(t===3)LV.dr[side]++;
+    LV.feed.unshift({c:clock(),tm:side?LIVE_M.b:LIVE_M.a,nm});LV.feed=LV.feed.slice(0,6)}
+  if(LV.sec>34*60){const w=LV.g[0]>=LV.g[1]?0:1;LV.sets[w]++;LV.feed.unshift({c:clock(),tm:w?LIVE_M.b:LIVE_M.a,nm:`가 ${LV.game}세트를 이겼어요!`});
+    if(LV.sets[0]===2||LV.sets[1]===2){LV.sets=[0,0];LV.game=0}
+    LV.game++;LV.sec=0;LV.k=[0,0];LV.g=[2.5,2.5];LV.tw=[0,0];LV.dr=[0,0]}
+  const set=(k,v)=>document.querySelectorAll(`[data-lv="${k}"]`).forEach(e=>e.textContent=v);
+  set('sets',`${LV.sets[0]} : ${LV.sets[1]}`);set('clock',clock());set('kills',`${LV.k[0]} : ${LV.k[1]}`);set('gold',goldTxt());
+  set('k0',LV.k[0]);set('k1',LV.k[1]);set('tw0',LV.tw[0]);set('tw1',LV.tw[1]);set('dr0',LV.dr[0]);set('dr1',LV.dr[1]);set('game',`${LV.game}세트`);set('lead',leadTxt());
+  const gb=document.querySelector('[data-lv="gbar"]');if(gb)gb.style.width=(LV.g[0]/(LV.g[0]+LV.g[1])*100)+'%';
+  const fd=document.querySelector('[data-lv="feed"]');if(fd)fd.innerHTML=feedHtml();
+}
+const feedHtml=()=>LV.feed.length?LV.feed.map(f=>`<li><span class="num">${f.c}</span>${badge(byId[f.tm],22)}<span>${byId[f.tm].name}${f.nm}</span></li>`).join(''):'<li><span style="color:var(--sub)">곧 이벤트가 들어와요…</span></li>';
+function liveSheet(){
+  const a=byId[LIVE_M.a],b=byId[LIVE_M.b];
+  const row=(k,label,desc)=>`<div class="lvr"><b class="num" data-lv="${k}0">${LV[k][0]}</b><span class="lbl"><b>${label}</b><small>${desc}</small></span><b class="num" data-lv="${k}1">${LV[k][1]}</b></div>`;
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h2>실시간 경기</h2><span class="live">LIVE</span></div>
+  <p class="lead" style="margin:0 0 14px">2026 LCK 정규 시즌 · 3판 중 2판 먼저 이기면 승리</p>
+  <div class="card lvboard"><span class="side">${badge(a,56)}<b>${a.name}</b></span><span class="mid"><small>세트 스코어</small><span class="num" data-lv="sets" style="font-size:var(--n4)">${LV.sets[0]} : ${LV.sets[1]}</span><small>지금 <span data-lv="game">${LV.game}세트</span> · <span class="num" data-lv="clock" style="font-size:var(--n1)">${clock()}</span></small></span><span class="side">${badge(b,56)}<b>${b.name}</b></span></div>
+  <div class="card lvnow"><span>지금 상황</span><b data-lv="lead">${leadTxt()}</b></div>
+  <div class="card lvstats">
+   <div class="lvr head"><span>${badge(a,22)} ${a.name}</span><span>${b.name} ${badge(b,22)}</span></div>
+   ${row('k','처치','상대 선수를 쓰러뜨린 횟수')}
+   ${row('tw','포탑','부순 상대 건물 수 · 많을수록 유리')}
+   ${row('dr','드래곤','잡을수록 팀 전체가 강해져요')}
+   <div><div class="lvr" style="margin-bottom:6px"><span class="lbl" style="justify-items:start;text-align:left"><b>골드</b><small>아이템을 사는 돈 · 막대가 길수록 유리</small></span></div><div class="gbar" style="--a:${a.c1};--b:${b.c1}"><i data-lv="gbar" style="width:${LV.g[0]/(LV.g[0]+LV.g[1])*100}%"></i></div><div class="lvr" style="margin-top:4px;font-size:var(--f1);color:var(--sub)"><span>${a.name}</span><span>${b.name}</span></div></div>
+  </div>
+  <h3 style="font-size:var(--f3);margin:18px 0 8px">실시간 기록 <small style="font-weight:500;color:var(--sub);font-size:var(--f1)">최근 일이 위에 나와요</small></h3><ul class="feed" data-lv="feed">${feedHtml()}</ul>
+  <a class="btn" style="margin-top:14px;text-decoration:none" href="https://lolesports.com/" target="_blank" rel="noopener">중계 보러 가기 ›</a>
+  <p class="note" style="margin-top:10px">시안용 시뮬레이션 · 실제 서비스에서는 경기 데이터 API로 연결</p>`);
+}
+setInterval(liveTick,2000);
+let drag=null;
+app.addEventListener('pointerdown',e=>{const r=e.target.closest('.row,.fchips');if(!r||e.pointerType!=='mouse')return;drag={r,x:e.clientX,sl:r.scrollLeft,moved:false}});
+window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5){drag.moved=true;drag.r.classList.add('dragging')}if(drag.moved)drag.r.scrollLeft=drag.sl-dx});
+window.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;d.r.classList.remove('dragging');if(d.moved)app.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true})});
+app.addEventListener('wheel',e=>{const r=e.target.closest('.row,.fchips');if(!r||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=r.scrollWidth-r.clientWidth;if(max<=0)return;e.preventDefault();r.scrollLeft+=e.deltaY},{passive:false});
+function item(id){
+  if(id.startsWith('lck|')){const p=LCKP[+id.split('|')[1]];return {id,name:p.n,sub:'LCK 공식 스토어',price:p.s||p.p,orig:p.s?p.p:0,size:p.size,out:p.out,cat:p.c,art:()=>lckSvg(p.k,p.col),bg:'#1b1b22',tv:'--t1:#5a5a68;--t2:#1b1b22;--tn:#fff'}}
+  if(id.startsWith('tp|')){const p=TEAMP[+id.split('|')[1]],t=byId[p.t];return {id,name:p.n,sub:`${t.name} · ${p.src}`,price:p.p,orig:0,off:p.off,size:p.size,out:false,noprice:p.p==null,art:()=>lckSvg(p.k,p.col,t.name),tv:vars(t)}}
+  const [tid,k]=id.split('|'),t=byId[tid],kd=KINDS.find(x=>x.k===k);return {id,name:`${t.name} ${kd.n}`,sub:t.ko,price:kd.p,orig:0,size:!!kd.size,out:false,art:()=>prodSvg(k,t),tv:vars(t)};
+}
+const priceHtml=(it,big)=>it.noprice?`<span class="org" style="font-size:var(--f2)">가격은 판매처 확인</span>`:`${it.off?`<span class="off">${it.off}%</span>`:''}${it.orig?`<span class="off">${Math.round((1-it.price/it.orig)*100)}%</span>`:''}<span class="pr" ${big?'style="font-size:var(--n3)"':''}>${won(it.price)}</span>${it.orig?`<s class="org">${won(it.orig)}</s>`:''}`;
+const itemCard=it=>`<button class="card prod ${it.out?'out':''}" style="${it.tv}" data-prod="${it.id}"><span class="img">${it.art()}${it.out?'<span class="soldout">품절</span>':''}</span><span class="tm">${it.sub}</span><span class="nm">${it.name}</span><span class="prow">${priceHtml(it)}</span></button>`;
+const prodCard=(t,k)=>`<button class="card prod" style="${vars(t)}" data-prod="${t.id}|${k.k}"><span class="img">${prodSvg(k.k,t)}${k.k==='jersey'?'<span class="pill tg">NEW</span>':''}</span><span class="tm">${t.ko}</span><span class="nm">${t.name} ${k.n}</span><span class="prow"><span class="pr">${won(k.p)}</span></span></button>`;
+const V={
+ onboard:()=>`<div class="top"><span class="brand"><i></i>LCK LOUNGE</span></div><h1 style="font-size:var(--f5);line-height:1.25;margin:16px 0 6px;letter-spacing:-.02em">응원팀을 골라주세요</h1><div class="card intro"><b>LCK가 뭐예요?</b><span>리그 오브 레전드(롤) 한국 프로 리그예요. 10개 팀이 1년 동안 경기를 치르고, 상위 팀이 플레이오프에서 우승을 가려요.</span></div><p class="lead">마음에 드는 팀을 하나 고르면 앱 전체가 그 팀 색으로 바뀌어요. 나중에 MY에서 언제든 바꿀 수 있어요.</p>${teamGrid(true)}`,
+ home:()=>{
+  const t=byId[fav],next=nextReal(fav)||nextReal(),ev=nextEvent();
+  let heroH;
+  if(next){const a=byId[next.a],b=byId[next.b];CD_END=new Date(`${next.date}T${next.time}:00`).getTime();
+   heroH=`<button class="hero" style="--ha:${a.c1};--hb:${b.c1}" data-team="${t&&(next.a===fav||next.b===fav)?fav:next.a}"><span class="wm">${t&&logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="">`:(t?t.name:'LCK')}</span><div class="tp"><span class="pill hp">${t&&(next.a===fav||next.b===fav)?'우리 팀 다음 경기':'다음 경기'}</span><span class="cd"><small>${next.state==='live'?'지금 경기 중':'경기 시작까지'}</small><b class="num" data-cd>${next.state==='live'?'LIVE':cdText()}</b></span></div>
+   <div class="vs"><span class="side">${badge(a,64)}${a.name}</span><b>VS</b><span class="side">${badge(b,64)}${b.name}</span></div>
+   <div class="foot"><span>${dLabel(next.date)} ${esc(next.time)}</span><span style="display:flex;align-items:center;gap:4px;font-weight:700">팀 정보 보기 ${chev}</span></div></button>`;
+  }else{CD_END=ev?pd(ev.date).getTime()+17*3600000:Date.now();
+   heroH=`<button class="hero" data-go="games"><span class="wm">${t&&logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="">`:'LCK'}</span><div class="tp"><span class="pill hp">시즌 준비 중</span>${ev?`<span class="cd"><small>${esc(ev.title)}까지</small><b class="num" data-cd>${cdText()}</b></span>`:''}</div>
+   <div class="offh"><b>${esc(REAL.headline||'다음 경기 일정 발표 전')}</b><span>일정이 발표되면 여기에 우리 팀 다음 경기가 자동으로 떠요</span></div>
+   <div class="foot"><span>마지막 확인 ${upd()}</span><span style="display:flex;align-items:center;gap:4px;font-weight:700">LCK 소식 보기 ${chev}</span></div></button>`;}
+  const today=rMatches().filter(m=>m.date===todayStr());
+  return `${topbar('<span class="brand"><i></i>LCK LOUNGE</span>')}
+  <h1 style="font-size:var(--f5);margin:6px 0 16px;letter-spacing:-.02em;line-height:1.25">${t?`오늘도 <span class="num" style="font-size:var(--n3)">${t.name}</span>와 함께`:'LCK 10팀을 한 곳에서'}</h1>
+  ${heroH}
+  <div class="sec"><h2>LCK 10팀<small>팀을 누르면 팀 정보가 열려요</small></h2><span class="acts"><button class="arw" data-scroll="-1" aria-label="이전 팀">‹</button><button class="arw" data-scroll="1" aria-label="다음 팀">›</button><button class="more" data-go="teams">전체 ${chev}</button></span></div>
+  <div class="row">${T.map((x,i)=>`<button class="card chip2" style="${vars(x)}" data-team="${x.id}">${badge(x,48)}<span class="ct"><b>${x.name}</b><span>${x.ko}</span><small>${RANK[i]}위 · ${WIN[i]}승 ${10-WIN[i]}패</small></span><span class="cv">›</span></button>`).join('')}</div>
+  <div class="sec"><h2>팬존<small>투표하고 팬미팅에 응모해요</small></h2><button class="more" data-go="fan">더 보기 ${chev}</button></div>
+  <div class="promo"><button class="card" data-fan="vote"><span><b>최애 팀 투표</b><span>지금 1위는 T1</span></span><span class="go"><span class="pill">진행 중</span>›</span></button><button class="card" data-fan="meet"><span><b>팬미팅 응모</b><span>${MEET.length}개 일정 오픈</span></span><span class="go"><span class="pill">응모하기</span>›</span></button></div>
+  <div class="sec"><h2>오늘 경기<small>실제 LCK 일정이에요 · LIVE는 지금 하는 경기</small></h2><button class="more" data-go="games">일정 ${chev}</button></div>
+  ${today.length?today.map(m=>realRow(m,false)).join(''):`<div class="card none"><span>오늘은 LCK 경기가 없어요</span><small>${nextReal()?`다음 경기 ${dLabel(nextReal().date)}`:'다음 경기 일정 발표 전'}</small></div>`}
+  ${syncLine()}`;
+ },
+ teams:()=>`${topbar('<h1>팀</h1>')}<p class="lead">LCK 10개 팀 · 팀을 누르면 상세 정보가 열려요.</p>${teamGrid(false)}`,
+ detail:()=>{
+  const t=byId[detail],i=T.indexOf(t),isFav=fav===detail,ms=rMatches().filter(m=>(m.a===t.id||m.b===t.id)&&m.state!=='done').slice(0,5);
+  const form=['W','L','W','W','L','W','L','L','W'].slice(i%5,i%5+5),w=WIN[i];
+  return `<div class="dhead" style="${vars(t)}"><span class="wm">${logoOf(t.id)?`<img src="${logoOf(t.id)}" alt="">`:t.name}</span><button class="back" data-back>‹ 뒤로</button><div class="big">${badge(t,76)}<div><h1>${t.name}</h1><p>${t.ko} · ${t.line}</p></div></div></div>
+  <div class="stats"><div class="card stat"><b>${w}승 ${10-w}패</b><span>이번 시즌 성적</span></div><div class="card stat"><b>${RANK[i]}위</b><span>10팀 중 순위</span></div><div class="card stat"><b>${w*2-10>0?'+':''}${w*2-10}</b><span>세트 득실<br><small>이긴 세트 − 진 세트</small></span></div></div>
+  <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
+  <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div><div class="form" style="${vars(t)}">${form.map(r=>`<span class="${r==='W'?'w':''}">${r==='W'?'승':'패'}</span>`).join('')}</div>
+  <div class="sec"><h2>선수단<small>롤은 5명이 각자 맡은 자리에서 싸워요</small></h2><span class="note">로스터 연동 예정</span></div>
+  <div class="roster">${[['TOP','탑'],['JGL','정글'],['MID','미드'],['BOT','원딜'],['SPT','서포터']].map(([p,k])=>`<div class="card pos"><b>${p}</b>${k}</div>`).join('')}</div>
+  <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}
+  <div class="sec"><h2>경기 일정<small>실제 LCK 일정 · 10분마다 자동 업데이트</small></h2></div>${ms.length?ms.map(m=>realRow(m,true)).join(''):`<div class="card none"><span>다가오는 경기가 없어요</span><small>${esc(REAL.headline||'다음 경기 일정 발표 전')}</small></div>`}`;
+ },
+ games:()=>{
+  let body;
+  if(gseg==='bracket'){
+   const tm=(id,s,win)=>`<div class="bt ${win?'win':''}">${badge(byId[id],22)}${byId[id].name}<span class="sc">${s==='-'?'–':s}${win?'<em>승</em>':''}</span></div>`;
+   body=`<p class="lead">2026 LCK 플레이오프 · 정규 시즌 상위 6팀이 토너먼트로 우승팀을 가려요</p><div class="howto card"><span><b>읽는 법</b> 왼쪽 → 오른쪽으로 진행돼요. 이긴 팀(<b>흰 글씨 + 승</b>)이 다음 칸으로 올라가요.</span><span>숫자는 이긴 세트 수예요. 5판 중 3판을 먼저 이기면 승리.</span></div><div class="bracket">
+   <div class="rnd"><h3>1라운드<small>3~6위</small></h3><div class="card bm">${tm('hle',3,1)}${tm('bfx',1)}</div><div class="card bm">${tm('dk',2)}${tm('kt',3,1)}</div></div>
+   <div class="rnd"><h3>4강<small>1·2위 합류</small></h3><div class="card bm">${tm('gen',3,1)}${tm('kt',0)}</div><div class="card bm">${tm('t1',3,1)}${tm('hle',2)}</div></div>
+   <div class="rnd"><h3>결승<small>2월 14일</small></h3><div class="card bm final">${tm('gen','-')}${tm('t1','-')}</div></div></div>
+   <p class="note" style="margin-top:14px;text-align:left">결승은 아직 경기 전이라 점수 대신 – 로 표시돼요</p>`;
+  }else{
+   const all=rMatches();
+   if(!all.length){body=`${syncLine()}${watchCard()}${offCard()}`}else{
+    const dates=[...new Set(all.map(m=>m.date))];
+    if(!dates.includes(rday))rday=dates.find(d=>d>=todayStr())||dates[dates.length-1];
+    const list=all.filter(m=>onlyMine&&fav?(m.a===fav||m.b===fav):m.date===rday);
+    body=`${syncLine()}${watchCard()}<p class="lead" style="margin-bottom:12px">날짜를 누르면 그날 경기가 나와요 · 경기를 누르면 팀 정보가 열려요</p>${onlyMine?'':`<div class="days rdays">${dates.map(d=>{const x=dShort(d);return `<button class="card day ${d===rday?'on':''}" data-rday="${d}"><span>${x.w}<br><b>${x.n}</b></span></button>`}).join('')}</div>`}
+    ${fav?`<button class="toggle" data-mine><span>${byId[fav].name} 경기만 보기</span><span class="sw ${onlyMine?'on':''}"></span></button>`:''}
+    ${list.length?list.map(m=>realRow(m,onlyMine)).join(''):'<p class="lead">이 날은 경기가 없어요.</p>'}`;}
+  }
+  return `${topbar('<h1>경기</h1>')}<div class="seg"><button class="${gseg==='sched'?'on':''}" data-gseg="sched">일정</button><button class="${gseg==='bracket'?'on':''}" data-gseg="bracket">대진표</button></div>${body}`;
+ },
+ fan:()=>{
+  let body;
+  if(fseg==='vote'){
+   const v={...VBASE};if(myVote)v[myVote]++;const tot=Object.values(v).reduce((a,b)=>a+b,0),max=Math.max(...Object.values(v));
+   body=`<p class="lead">2026 시즌 최애 팀 투표 · ${myVote?'다른 팀을 누르면 표를 옮길 수 있어요':'팀을 눌러 한 표를 주세요'}</p>
+   ${[...T].sort((a,b)=>v[b.id]-v[a.id]).map((t,i)=>`<button class="card vote ${myVote===t.id?'my':''}" style="${vars(t)}" data-vote="${t.id}"><span class="bar" style="width:${myVote?v[t.id]/max*100:0}%"></span><span class="num rk rk${i+1}">${i+1}</span><span style="display:flex;align-items:center;gap:10px">${badge(t,34)}<span><span class="nm">${t.name}</span><small>${myVote===t.id?'내가 투표함':t.ko}</small></span></span><span class="pc">${myVote?Math.round(v[t.id]/tot*100)+'%':'투표 ›'}</span></button>`).join('')}`;
+  }else{
+   const list=[...MEET].sort((a,b)=>(b.t===fav)-(a.t===fav));
+   body=`<p class="lead">팀별 팬미팅·팬 이벤트 · 추첨제</p>${list.map(e=>{const t=byId[e.t],done=applied.has(e.t);return `<div class="card ev" style="${vars(t)}"><div class="dt"><span>${e.m}월</span><b>${e.d}</b><span>${e.w}</span></div><div><h3>${t.name} ${e.ti}${e.t===fav?' <span class="pill">내 팀</span>':''}</h3><p>${e.pl} · 응모 마감 D-${e.d-14>0?e.d-14:3}</p>${done?'<button class="btn ghost" disabled>✓ 응모 완료</button>':`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:none" data-apply="${e.t}">응모하기</button>`}</div></div>`}).join('')}`;
+  }
+  return `${topbar('<h1>팬존</h1>')}<div class="seg"><button class="${fseg==='vote'?'on':''}" data-fseg="vote">인기투표</button><button class="${fseg==='meet'?'on':''}" data-fseg="meet">팬미팅</button></div>${body}`;
+ },
+ shop:()=>{
+  const segH=`<div class="seg"><button class="${sseg==='lck'?'on':''}" data-sseg="lck">LCK 공식 스토어</button><button class="${sseg==='team'?'on':''}" data-sseg="team">팀 굿즈</button></div>`;
+  if(sseg==='lck'){
+   const list=LCKP.filter(p=>lcat==='전체'||p.c===lcat).filter(p=>!hideOut||!p.out);
+   return `${topbar('<h1>상점</h1>')}${segH}<div class="fchips">${LCKCAT.map(c=>`<button class="${lcat===c?'on':''}" data-lcat="${c}">${c} <span style="opacity:.6">${c==='전체'?LCKP.length:LCKP.filter(p=>p.c===c).length}</span></button>`).join('')}</div>
+   <button class="toggle" data-hideout><span>품절 상품 숨기기</span><span class="sw ${hideOut?'on':''}"></span></button>
+   <div class="prods">${list.map(p=>itemCard(item(p.id))).join('')}</div>
+   <p class="note" style="margin-top:16px">상품명·가격은 LCK 공식 스토어 기준 (2026.12.10 확인) · 상품 그림은 시안용 일러스트</p>`;
+  }
+  if(sf==='mine')sf=fav||'all';
+  const list=TEAMP.filter(p=>sf==='all'||p.t===sf);
+  return `${topbar('<h1>상점</h1>')}${segH}
+  <div class="fchips"><button class="${sf==='all'?'on':''}" data-sf="all">전체 팀</button>${T.map(t=>`<button class="${sf===t.id?'on':''}" data-sf="${t.id}">${t.name}</button>`).join('')}</div>
+  ${list.length?`<div class="prods">${list.map(p=>itemCard(item(p.id))).join('')}</div>`:`<div class="card" style="padding:28px 20px;text-align:center;color:var(--sub);font-size:var(--f2)">${byId[sf].name}의 공식 판매 상품 정보를 찾지 못했어요.<br>팀 공식 채널에서 확인해 주세요.</div>`}
+  <p class="note" style="margin-top:16px">상품명·가격은 무신사·KREAM 등 공식 판매처 기준 (2026.12.10 확인) · 상품 그림은 시안용 일러스트</p>`;
+ },
+ my:()=>{
+  const t=byId[fav];
+  return `<div class="top"><button class="back" style="color:var(--ink)" data-go="home">‹ 홈</button></div><h1 style="font-size:var(--f5);margin:0 0 8px;letter-spacing:-.02em;line-height:1.2">MY</h1>
+  <div class="card me">${t?badge(t,64):''}<div><b style="font-size:var(--f4)">LCK_Fan</b><br><span style="font-size:var(--f2);color:var(--sub)">${t?t.name+' 팬 · '+t.ko:'아직 응원팀이 없어요'}</span></div></div>
+  <div class="card list"><button data-sheet>응원팀 변경 <span>${t?t.name:'선택'} ›</span></button><button data-fan="meet">팬미팅 응모 내역 <span>${applied.size}건 ›</span></button><button data-fan="vote">내 투표 <span>${myVote?byId[myVote].name:'아직 안 함'} ›</span></button></div>`;
+ }
+};
+const TABS={home:'홈',teams:'팀',games:'경기',fan:'팬존',shop:'상점'};
+let lastKey='';
+function render(){
+  const key=view+'|'+(view==='detail'?detail:''),same=key===lastKey,st=scr.scrollTop;lastKey=key;
+  const hs=[...scr.querySelectorAll('.row,.fchips')].map(r=>r.scrollLeft);
+  scr.innerHTML=`<div class="${same?'':'v'}">${V[view]()}</div>`;scr.scrollTop=same?st:0;
+  if(same)scr.querySelectorAll('.row,.fchips').forEach((r,i)=>{if(hs[i])r.scrollLeft=hs[i]});
+  tabs.style.display=view==='onboard'?'none':'';
+  const cur=view==='detail'?'teams':view;
+  if(!tabs.children.length)tabs.innerHTML=`<i class="ind"></i>`+Object.keys(TABS).map(k=>`<button data-go="${k}">${svg(I[k])}${TABS[k]}</button>`).join('');
+  const keys=Object.keys(TABS),idx=keys.indexOf(cur);
+  tabs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+  tabs.querySelector('.ind').style.transform=`translateX(${idx*100}%)`;
+}
+function openSheet(html){
+  closeSheet(true);
+  const bg=document.createElement('div');bg.className='sheet-bg';bg.dataset.close='';
+  const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="grab"></div>${html}`;
+  app.append(bg,sh);requestAnimationFrame(()=>{bg.classList.add('on');sh.classList.add('on')});
+}
+function closeSheet(now){app.querySelectorAll('.sheet,.sheet-bg').forEach(e=>{if(now)return e.remove();e.classList.remove('on');setTimeout(()=>e.remove(),320)})}
+function prodSheet(){
+  const it=item(sel.id);
+  openSheet(`<div class="prod" style="${it.tv};padding:0"><span class="img" style="aspect-ratio:16/10">${it.art()}${it.out?'<span class="soldout">품절</span>':''}</span></div><span style="font-size:var(--f2);color:var(--sub)">${it.sub}</span><h2 style="margin-top:2px">${it.name}</h2><div class="prow">${priceHtml(it,1)}</div>
+  ${it.size&&!it.out&&!it.noprice?`<p style="margin:14px 0 0;font-size:var(--f2);color:var(--sub)">사이즈</p><div class="sizes">${['S','M','L','XL'].map(s=>`<button class="${sel.size===s?'on':''}" data-size="${s}">${s}</button>`).join('')}</div>`:'<div style="height:18px"></div>'}
+  ${it.noprice?'<button class="btn ghost" disabled>가격·구매는 판매처에서 확인해 주세요</button>':it.out?'<button class="btn ghost" disabled>품절된 상품이에요</button>':`<button class="btn" data-add>${it.size&&!sel.size?'사이즈를 골라주세요':'장바구니 담기'}</button>`}
+  ${it.id.startsWith('lck|')?`<a class="btn ghost" style="margin-top:8px;text-decoration:none" href="${STORE_URL}" target="_blank" rel="noopener">LCK 공식 스토어에서 보기 ›</a>`:''}`);
+}
+function cartSheet(){
+  const sum=cart.reduce((s,c)=>s+(item(c.id).price||0)*c.q,0);
+  openSheet(`<h2>장바구니</h2>${cart.length?cart.map((c,i)=>{const it=item(c.id);return `<div class="ci" style="${it.tv}"><span class="th">${it.art()}</span><span><b style="font-size:var(--f2)">${it.name}</b><br><span style="font-size:var(--f1);color:var(--sub)">${c.s?c.s+' · ':''}${won(it.price)}</span></span><span class="qty"><button data-qty="${i}|-1" aria-label="빼기">−</button><b>${c.q}</b><button data-qty="${i}|1" aria-label="더하기">+</button></span></div>`}).join('')+`<div class="total"><span style="color:var(--sub)">합계</span><span class="num" style="font-size:var(--n3)">${won(sum)}</span></div><button class="btn" data-order>주문하기</button>`:'<p class="lead" style="margin-top:12px">장바구니가 비어 있어요.</p><button class="btn ghost" data-go="shop">상점 둘러보기 ›</button>'}`);
+}
+function logoSheet(){
+  openSheet(`<h2>팀 로고 이미지 넣기</h2><p class="lead">PNG·SVG 파일을 고르면 앱의 이니셜 배지가 로고로 바뀌어요.</p>${T.map(t=>`<div class="lg">${badge(t,40)}<b class="num" style="font-size:var(--n2)">${t.name}</b><span style="display:flex;gap:6px"><label>${logoOf(t.id)?'바꾸기':'파일 선택'}<input type="file" accept="image/*" data-logo="${t.id}"></label>${LOGO[t.id]?`<button class="qty" data-rmlogo="${t.id}" style="font-size:13px;color:var(--sub);min-height:40px">지우기</button>`:''}</span></div>`).join('')}`);
+}
+function saveLogos(){try{localStorage.setItem('lck-logos',JSON.stringify(LOGO))}catch(e){toast('용량이 커서 이번만 적용돼요')}}
+app.addEventListener('change',e=>{
+  const id=e.target.dataset.logo,f=e.target.files&&e.target.files[0];if(!id||!f)return;
+  const rd=new FileReader();rd.onload=()=>{LOGO[id]=rd.result;saveLogos();render();logoSheet();toast(`${byId[id].name} 로고를 넣었어요`)};rd.readAsDataURL(f);
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-close]');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if('close' in d)return closeSheet();
+  if(d.pick)return setFav(d.pick,e);
+  if(d.fav)return setFav(d.fav,e);
+  if(d.team){if(view!=='detail')prev=view;detail=d.team;view='detail';closeSheet();return render()}
+  if('back' in d){view=prev;return render()}
+  if(d.go){closeSheet();view=d.go;return render()}
+  if(d.day){day=+d.day;return render()}
+  if(d.rday){rday=d.rday;return render()}
+  if('mine' in d){onlyMine=!onlyMine;return render()}
+  if(d.gseg){gseg=d.gseg;return render()}
+  if(d.fseg){fseg=d.fseg;return render()}
+  if(d.fan){closeSheet();fseg=d.fan;view='fan';return render()}
+  if(d.vote){const first=!myVote;myVote=d.vote;render();return toast(first?`${byId[d.vote].name}에 투표했어요`:`${byId[d.vote].name}로 표를 옮겼어요`)}
+  if(d.apply){applied.add(d.apply);render();return toast('응모 완료! 당첨 시 알림을 보내드려요')}
+  if(d.sf){sf=d.sf;return render()}
+  if(d.sseg){sseg=d.sseg;return render()}
+  if(d.lcat){lcat=d.lcat;return render()}
+  if('hideout' in d){hideOut=!hideOut;return render()}
+  if(d.shopteam){sseg='team';sf=d.shopteam===fav?'mine':d.shopteam;view='shop';return render()}
+  if(d.prod){sel={id:d.prod,size:null};return prodSheet()}
+  if(d.size){sel.size=d.size;return prodSheet()}
+  if('add' in d){
+    const it=item(sel.id);if(it.out||it.noprice)return;if(it.size&&!sel.size)return toast('사이즈를 먼저 골라주세요');
+    const ex=cart.find(c=>c.id===sel.id&&c.s===sel.size);ex?ex.q++:cart.push({id:sel.id,s:sel.size,q:1});
+    closeSheet();render();return toast('장바구니에 담았어요');
+  }
+  if(d.scroll){const r=b.closest('.sec').nextElementSibling;return r.scrollBy({left:+d.scroll*r.clientWidth*.75,behavior:'smooth'})}
+  if('watch' in d){const k=d.watch;const m=k?rMatches().find(x=>(x.date+'|'+x.time+'|'+x.a)===k):null;return watchSheet(m)}
+  if('cart' in d)return cartSheet();
+  if('livesheet' in d)return liveSheet();
+  if(d.qty){const [i,n]=d.qty.split('|').map(Number);cart[i].q+=n;if(cart[i].q<1)cart.splice(i,1);render();return cartSheet()}
+  if('order' in d){cart=[];closeSheet();render();return toast('주문 완료 (프로토타입이라 결제는 없어요)')}
+  if('sheet' in d)return openSheet(`<h2>응원팀 변경</h2><p class="lead">팀을 누르면 앱 색이 바로 바뀌어요.</p>${teamGrid(true)}`);
+  if('logos' in d)return logoSheet();
+  if(d.rmlogo){delete LOGO[d.rmlogo];saveLogos();render();return logoSheet()}
+});
+async function loadReal(){try{const r=await fetch('/api/schedule',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&typeof d==='object'){REAL={...d,matches:Array.isArray(d.matches)?d.matches:[],events:Array.isArray(d.events)?d.events:[]};if(!app.querySelector('.sheet'))render()}}catch(e){}}
+loadReal();setInterval(loadReal,10*60*1000);
+if(fav){paint(byId[fav]);view='home'}else view='onboard';
+render();
+}
+</script>
+</body>
+</html>

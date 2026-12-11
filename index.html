@@ -50,6 +50,9 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
+.fx2 .flippage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;transform-origin:0 50%;backface-visibility:hidden;box-shadow:24px 0 50px -10px rgba(0,0,0,.65);z-index:2;pointer-events:none}
+.fx2 .flippage .pshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.75));opacity:0;z-index:4}
+.fx2 .under{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 60%);z-index:1}
 .fx2 .drop{position:absolute;border-radius:50%;filter:blur(1.5px);mix-blend-mode:screen;will-change:transform}
 .fx2 .cfill{position:absolute;mix-blend-mode:screen}
 .fx2 .dim.soft{background:rgba(0,0,0,.45)}
@@ -531,46 +534,34 @@ function setFav(id,ev){
   const R=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
   closeSheet();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(t);setTimeout(()=>{if(view==='onboard')view='home';render()},50);return}
-  // 연출: 로고가 딱 뜸 → 로고가 작은 조각으로 분해 → 조각이 화면의 카드·표로 날아가 박힘 → 그 카드에 팀 색이 차오르며 앱 색이 바뀜
+  // 연출: 로고가 딱 뜸 → 지금 화면(이전 팀 색)이 책장처럼 넘어가고 → 밑에서 새 팀 색 화면이 드러남
   const fx=document.createElement('div');fx.className='fx2';fx.style.cssText=`--a:${t.c1};--b:${t.c2}`;
   fx.innerHTML=`<div class="dim soft"></div><div class="em">${badge(t,112)}</div>`;
   app.appendChild(fx);
   const A=(sel,k,o)=>fx.querySelector(sel).animate(k,{fill:'both',...o});
-  A('.dim',[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.45},{opacity:0}],{duration:1700,easing:'ease-in-out'});
+  A('.dim',[{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
   A('.em',[{transform:'scale(.84)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.2,.3,1)'});
-  const BURST=640;
   setTimeout(()=>{
-    const em=fx.querySelector('.em'),er=em.getBoundingClientRect(),ar=app.getBoundingClientRect();
-    let pal=[t.c1,`color-mix(in oklab,${t.c1} 70%,#fff)`];
-    try{const im=em.querySelector('img');if(im&&im.complete){const c=document.createElement('canvas');c.width=c.height=6;const x=c.getContext('2d');x.drawImage(im,0,0,6,6);const d=x.getImageData(0,0,6,6).data;for(let k=0;k<36;k++)if(d[k*4+3]>80)pal.push(`rgb(${d[k*4]},${d[k*4+1]},${d[k*4+2]})`)}}catch(e){}
-    // 화면의 모든 UI(카드·버튼·탭·아이콘)를 흡수 대상으로
-    const sel='main .card, main .btn, main .pill, main .seg button, .tabs button, .top .ic, main .more';
-    const vis=[...app.querySelectorAll(sel)].map(el=>({el,r:el.getBoundingClientRect()})).filter(o=>o.r.width>14&&o.r.height>14&&o.r.bottom>ar.top+30&&o.r.top<ar.bottom&&o.r.right>ar.left&&o.r.left<ar.right).slice(0,30);
-    const tg=vis.length?vis:[{r:{left:ar.left+20,top:ar.top+120,width:ar.width-40,height:ar.height-260}}];
-    // 로고가 빨려 나가며 줄어듦
-    em.getAnimations().forEach(a=>a.cancel());
-    em.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'scale(.92)',filter:'blur(2px)',opacity:.9,offset:.3},{transform:'scale(.35)',filter:'blur(10px)',opacity:0}],{duration:620,easing:'cubic-bezier(.6,0,.9,.5)',fill:'forwards'});
-    // 물감 줄기가 각 UI로 빠르게 빨려 들어감
-    const frag=document.createDocumentFragment();
-    tg.forEach((o,ti)=>{const tr=o.r,cnt=tr.width*tr.height>9000?4:2;
-      for(let n=0;n<cnt;n++){
-        const tx=tr.left-ar.left+tr.width*(.2+Math.random()*.6),ty=tr.top-ar.top+tr.height*(.25+Math.random()*.5);
-        const sx=er.left-ar.left+er.width*(.25+Math.random()*.5),sy=er.top-ar.top+er.height*(.25+Math.random()*.5);
-        const dx=tx-sx,dy=ty-sy,ang=Math.atan2(dy,dx)*180/Math.PI,sz=8+Math.random()*8,col=pal[Math.floor(Math.random()*pal.length)];
-        const d=document.createElement('i');d.className='drop';Object.assign(d.style,{left:sx-sz/2+'px',top:sy-sz/2+'px',width:sz+'px',height:sz+'px',background:`radial-gradient(circle,${col} 0%,${col} 40%,transparent 75%)`});frag.appendChild(d);
-        const dl=Math.random()*140,du=480+Math.min(260,Math.hypot(dx,dy)*.4);
-        d.animate([{transform:`translate(0,0) rotate(${ang}deg) scale(.5,.5)`,opacity:0},{transform:`translate(${dx*.08}px,${dy*.08}px) rotate(${ang}deg) scale(1.2,.9)`,opacity:1,offset:.18},{transform:`translate(${dx*.92}px,${dy*.92}px) rotate(${ang}deg) scale(4,.45)`,opacity:.95,offset:.88},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg) scale(.6,.3)`,opacity:0}],{duration:du,delay:dl,easing:'cubic-bezier(.7,0,.85,.55)',fill:'both'});
-        if(n===0)o.hit={x:tx-(tr.left-ar.left),y:ty-(tr.top-ar.top),at:dl+du*.85};
-      }});
-    fx.appendChild(frag);
-    // 빨려 든 자리에서 UI마다 색이 스며들며 퍼짐
-    vis.forEach(o=>{const r=o.r,cs=getComputedStyle(o.el),h=o.hit||{x:r.width/2,y:r.height/2,at:500},R=Math.hypot(r.width,r.height);
-      const f=document.createElement('div');f.className='cfill';
-      Object.assign(f.style,{left:r.left-ar.left+'px',top:r.top-ar.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius,background:`radial-gradient(circle at ${h.x}px ${h.y}px,color-mix(in oklab,${t.c1} 85%,transparent),color-mix(in oklab,${t.c1} 40%,transparent) 65%,transparent 100%)`});fx.appendChild(f);
-      f.animate([{clipPath:`circle(0px at ${h.x}px ${h.y}px)`,opacity:1},{clipPath:`circle(${R}px at ${h.x}px ${h.y}px)`,opacity:.9,offset:.5},{clipPath:`circle(${R}px at ${h.x}px ${h.y}px)`,opacity:0}],{duration:760,delay:h.at-30,easing:'cubic-bezier(.2,0,.2,1)',fill:'both'})});
-    setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},700);
-  },BURST);
-  setTimeout(()=>fx.remove(),BURST+1900);
+    // 지금 화면을 한 장의 종이로 복사
+    const scr=app.querySelector('main'),st=scr?scr.scrollTop:0;
+    const page=app.cloneNode(true);page.removeAttribute('id');page.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    const old=page.querySelector('.fx2');if(old)old.remove();
+    page.classList.add('flippage');page.insertAdjacentHTML('beforeend','<div class="pshade"></div>');
+    const em=fx.querySelector('.em');em.getAnimations().forEach(a=>a.cancel());
+    page.appendChild(em.cloneNode(true));em.remove();
+    fx.querySelector('.dim').remove();
+    // 밑장: 새 팀 색 화면
+    paint(t);if(view==='onboard')view='home';render();
+    fx.appendChild(page);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
+    const pem=page.querySelector('.em');pem.style.cssText='position:absolute;left:50%;top:42%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:3';
+    const und=document.createElement('div');und.className='under';fx.insertBefore(und,page);
+    const ez='cubic-bezier(.55,.05,.35,1)';
+    page.animate([{transform:'perspective(1400px) rotateY(0deg)'},{transform:'perspective(1400px) rotateY(-18deg)',offset:.25},{transform:'perspective(1400px) rotateY(-102deg)'}],{duration:1100,easing:ez,fill:'forwards'});
+    page.querySelector('.pshade').animate([{opacity:0},{opacity:.25,offset:.3},{opacity:.85}],{duration:1100,easing:ez,fill:'forwards'});
+    pem.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'});
+    und.animate([{opacity:.75},{opacity:0}],{duration:1100,easing:ez,fill:'forwards'});
+  },700);
+  setTimeout(()=>fx.remove(),700+1200);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }

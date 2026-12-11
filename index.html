@@ -269,6 +269,25 @@ button.card:active{transform:scale(.98)}
 .pl img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
 .pl b{font:800 var(--n1)/1 var(--num)}
 .stnote{text-align:left;margin-top:8px;font-size:var(--f1)}
+.ic.help{font:800 18px/1 Pretendard,sans-serif;color:var(--ink)}
+.tour{position:absolute;inset:0;z-index:58}
+.tour .tdim{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.tour .tring{position:absolute;bottom:28px;height:58px;border-radius:16px;box-shadow:0 0 0 2px var(--c1),0 0 30px var(--c1);transition:left .35s cubic-bezier(.3,1.2,.5,1)}
+.tour .tcard2{position:absolute;left:16px;right:16px;bottom:104px;padding:18px;border-radius:22px;background:color-mix(in oklab,var(--c2) 18%,#17171e);border:1px solid var(--line);box-shadow:0 20px 40px rgba(0,0,0,.6);display:grid;gap:6px;animation:vin .35s cubic-bezier(.2,.8,.2,1)}
+.tour .tstep{font-size:var(--f1);color:var(--sub)}
+.tour b{font-size:var(--f4)}
+.tour p{margin:0 0 8px;font-size:var(--f2);color:color-mix(in oklab,var(--ink) 85%,transparent);line-height:1.55}
+.tbtns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.tbtns .btn{min-height:46px;font-size:var(--f2)}
+.glink{display:flex;align-items:center;min-height:40px;font-size:var(--f1);color:var(--sub);text-decoration:underline;text-underline-offset:3px;margin:2px 0 8px}
+.gl{display:grid;gap:8px}.gi{display:grid;gap:3px;padding:12px 14px}.gi b{font-size:var(--f3)}.gi span{font-size:var(--f2);color:var(--sub);line-height:1.5}
+.prods.mini{grid-template-columns:1fr;gap:8px}
+.prods.mini .prod{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:2px;align-items:center;padding:8px 12px 8px 8px}
+.prods.mini .prod .img{grid-row:1/4;width:64px;aspect-ratio:1;margin:0;border-radius:12px}
+.prods.mini .prod .img::after{display:none}
+.prods.mini .prod .tm,.prods.mini .prod .nm,.prods.mini .prod .prow{grid-column:2}
+.prods.mini .prod .nm{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.prods.mini .prod .pr,.prods.mini .prod .off{font-size:var(--n1)}
+.prods.mini .soldout{display:none}
 .fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 14px;padding:0 20px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:var(--f2);font-weight:700;color:var(--sub);white-space:nowrap}
@@ -457,10 +476,12 @@ function setFav(id,ev){
   setTimeout(()=>{paint(t);if(view==='onboard')view='home';render()},1150);
   app.animate([{transform:'scale(1)'},{transform:'scale(.99)'},{transform:'scale(1)'}],{duration:600,delay:1100,easing:'ease-out'});
   setTimeout(()=>toast(`${t.name} 응원 테마로 바뀌었어요`),2300);
+  let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
+  if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2900);
 }
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),1800)}
 const cartN=()=>cart.reduce((s,c)=>s+c.q,0);
-const topbar=(title)=>`<div class="top">${title}<div class="acts">${view==='shop'?`<button class="ic" data-cart aria-label="장바구니">${svg(I.cart)}${cartN()?`<span class="cnt">${cartN()}</span>`:''}</button>`:''}<button data-go="my" aria-label="MY">${fav?badge(byId[fav],40):`<span class="ic">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</span>`}</button></div></div>`;
+const topbar=(title)=>`<div class="top">${title}<div class="acts"><button class="ic help" data-tour aria-label="앱 사용법 보기">?</button>${view==='shop'?`<button class="ic" data-cart aria-label="장바구니">${svg(I.cart)}${cartN()?`<span class="cnt">${cartN()}</span>`:''}</button>`:''}<button data-go="my" aria-label="MY">${fav?badge(byId[fav],40):`<span class="ic">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')}</span>`}</button></div></div>`;
 function teamGrid(pick){return `<div class="grid">${T.map((t,i)=>`<button class="card tcard ${t.id===fav?'fav':''}" style="${vars(t)}" ${pick?`data-pick="${t.id}"`:`data-team="${t.id}"`}>${badge(t,42)}<span><span class="nm">${t.name}</span><br><span class="ko">${pick?t.ko:recTxt(t.id)}</span></span><span class="chev">${pick?(t.id===fav?'✓':''):'›'}</span></button>`).join('')}</div>`}
 function matchRow(m,showDay){
   const a=byId[m.a],b=byId[m.b],mine=fav&&(m.a===fav||m.b===fav);
@@ -597,10 +618,11 @@ const V={
   ${(()=>{const r=rec(t.id);return r?`<div class="stats"><div class="card stat"><b>${r.w}승 ${r.l}패</b><span>정규 시즌 성적</span></div><div class="card stat"><b>${r.place?r.place+'위':'–'}</b><span>정규 시즌 순위</span></div><div class="card stat"><b>${r.diff>0?'+':''}${r.diff}</b><span>세트 득실</span></div></div>
   <p class="note stnote">${esc(STAND.season)} ${esc(STAND.stage||'정규 시즌')} 기준 · 세트 득실 = 이긴 세트 − 진 세트</p>`:`<div class="stats"><div class="card stat"><b>–</b><span>정규 시즌 성적</span></div><div class="card stat"><b>–</b><span>정규 시즌 순위</span></div><div class="card stat"><b>–</b><span>세트 득실</span></div></div><p class="note stnote">성적을 불러오는 중이에요</p>`})()}
   <div style="margin-top:14px">${isFav?`<button class="btn ghost" disabled>✓ 지금 응원 중인 팀</button>`:`<button class="btn" style="background:${t.c1};color:${t.tn};box-shadow:0 10px 24px -10px ${t.c1}" data-fav="${t.id}">♥ ${t.name} 응원하기 · 앱 색 바꾸기</button>`}</div>
+  ${glossLink()}
   <div class="sec"><h2>최근 5경기<small>왼쪽이 가장 최근 경기예요</small></h2></div><div class="form" style="${vars(t)}">${form.map(r=>`<span class="${r==='W'?'w':''}">${r==='W'?'승':'패'}</span>`).join('')}</div>
   <div class="sec"><h2>선수단<small>2026 시즌 기준 · 롤은 5명이 한 팀으로 싸워요</small></h2><span class="note">${(ROSTER[t.id]||[]).length}명</span></div>
   ${(ROSTER[t.id]||[]).length?`<div class="players" style="${vars(t)}">${ROSTER[t.id].map(p=>`<div class="card pl"><span class="ph"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b></div>`).join('')}</div>`:'<p class="note" style="text-align:left">선수 정보가 없어요.</p>'}
-  <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}
+  <div class="sec"><h2>팀 굿즈</h2><button class="more" data-shopteam="${t.id}">전체 ${chev}</button></div>${TEAMP.some(p=>p.t===t.id)?`<div class="prods mini">${TEAMP.filter(p=>p.t===t.id).slice(0,2).map(p=>itemCard(item(p.id))).join('')}</div>`:`<p class="note" style="text-align:left">공식 판매 상품 정보를 찾지 못했어요.</p>`}
   <div class="sec"><h2>경기 일정<small>실제 LCK 일정 · 10분마다 자동 업데이트</small></h2></div>${ms.length?ms.map(m=>realRow(m,true)).join(''):`<div class="card none"><span>다가오는 경기가 없어요</span><small>${esc(REAL.headline||'다음 경기 일정 발표 전')}</small></div>`}`;
  },
  games:()=>{
@@ -622,7 +644,7 @@ const V={
     ${fav?`<button class="toggle" data-mine><span>${byId[fav].name} 경기만 보기</span><span class="sw ${onlyMine?'on':''}"></span></button>`:''}
     ${list.length?list.map(m=>realRow(m,onlyMine)).join(''):'<p class="lead">이 날은 경기가 없어요.</p>'}`;}
   }
-  return `${topbar('<h1>경기</h1>')}<div class="seg"><button class="${gseg==='sched'?'on':''}" data-gseg="sched">일정</button><button class="${gseg==='bracket'?'on':''}" data-gseg="bracket">대진표</button></div>${body}`;
+  return `${topbar('<h1>경기</h1>')}${glossLink()}<div class="seg"><button class="${gseg==='sched'?'on':''}" data-gseg="sched">일정</button><button class="${gseg==='bracket'?'on':''}" data-gseg="bracket">대진표</button></div>${body}`;
  },
  fan:()=>{
   let body;
@@ -673,6 +695,37 @@ function render(){
   tabs.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
   tabs.querySelector('.ind').style.transform=`translateX(${idx*100}%)`;
 }
+const TOUR=[
+ {tab:'home',t:'홈',d:'우리 팀 다음 경기, LCK 10팀, 오늘 경기를 한눈에 봐요. 큰 카드를 누르면 팀 정보가 열려요.'},
+ {tab:'teams',t:'팀',d:'LCK 10개 팀의 순위·성적·선수단을 볼 수 있어요. 마음에 드는 팀에서 "응원하기"를 누르면 앱 색이 바뀌어요.'},
+ {tab:'games',t:'경기',d:'실제 LCK 일정과 결과가 자동으로 업데이트돼요. 경기 중일 땐 LIVE를 눌러 앱 안에서 중계를 봐요.'},
+ {tab:'fan',t:'팬존',d:'최애 팀에 투표하고, 팀 팬미팅에 응모할 수 있어요.'},
+ {tab:'shop',t:'상점',d:'LCK 공식 굿즈와 팀 굿즈를 보고 장바구니에 담아요.'}];
+let tourI=-1;
+function tourShow(){
+  app.querySelector('.tour')?.remove();if(tourI<0||tourI>=TOUR.length){tourI=-1;try{localStorage.setItem('lck-tour','1')}catch(e){}return}
+  toastEl.classList.remove('on');clearTimeout(toast.t);
+  const s=TOUR[tourI],keys=Object.keys(TABS),idx=keys.indexOf(s.tab);
+  view=s.tab;render();
+  const el=document.createElement('div');el.className='tour';
+  el.innerHTML=`<div class="tdim"></div><div class="tring" style="left:calc(${idx} * (100% - 16px) / 5 + 8px);width:calc((100% - 16px) / 5)"></div>
+  <div class="tcard2"><span class="tstep">${tourI+1} / ${TOUR.length}</span><b>${s.t}</b><p>${s.d}</p>
+  <div class="tbtns"><button class="btn ghost" data-tskip>건너뛰기</button><button class="btn" data-tnext>${tourI===TOUR.length-1?'시작하기':'다음 ›'}</button></div></div>`;
+  app.appendChild(el);
+}
+const GLOSS=[
+ ['LCK','리그 오브 레전드(롤) 한국 프로 리그예요. 10개 팀이 1년 동안 경기를 해요.'],
+ ['세트','한 판의 게임이에요. 한 경기는 여러 세트로 이루어져요.'],
+ ['3판 2선승 (Bo3)','세 판 중 두 판을 먼저 이기는 팀이 그 경기를 이겨요. 5판 3선승(Bo5)은 다섯 판 중 세 판.'],
+ ['세트 스코어','두 팀이 이긴 세트 수예요. 예: 2 : 1 → 왼쪽 팀이 두 세트, 오른쪽 팀이 한 세트를 이겼어요.'],
+ ['세트 득실','이긴 세트 수에서 진 세트 수를 뺀 값이에요. 성적이 같을 때 순위를 가르는 기준이에요.'],
+ ['정규 시즌','10팀이 서로 여러 번 맞붙는 긴 리그 기간이에요. 이 성적으로 순위가 정해져요.'],
+ ['플레이오프','정규 시즌 상위 팀끼리 토너먼트로 우승팀을 가리는 단계예요.'],
+ ['LCK컵','시즌 초에 열리는 컵 대회예요. 정규 시즌 순위와는 따로 계산돼요.'],
+ ['LIVE','지금 경기가 진행 중이라는 뜻이에요. 누르면 앱 안에서 중계를 볼 수 있어요.'],
+ ['포지션','롤은 5명이 각자 자리를 맡아요. 탑·정글·미드·원딜(바텀)·서포터.']];
+const glossLink=()=>`<button class="glink" data-gloss>용어가 어려워요? LCK 용어 사전 ›</button>`;
+function glossSheet(){openSheet(`<h2>LCK 용어 사전</h2><p class="lead">앱에 나오는 말을 쉽게 풀었어요.</p><div class="gl">${GLOSS.map(([k,v])=>`<div class="card gi"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`)}
 function openSheet(html){
   closeSheet(true);
   const bg=document.createElement('div');bg.className='sheet-bg';bg.dataset.close='';
@@ -736,6 +789,10 @@ app.addEventListener('click',e=>{
   if('order' in d){cart=[];closeSheet();render();return toast('주문 완료 (프로토타입이라 결제는 없어요)')}
   if('sheet' in d)return openSheet(`<h2>응원팀 변경</h2><p class="lead">팀을 누르면 앱 색이 바로 바뀌어요.</p>${teamGrid(true)}`);
   if('logos' in d)return logoSheet();
+  if('tour' in d){closeSheet(true);tourI=0;return tourShow()}
+  if('tnext' in d){tourI++;return tourShow()}
+  if('tskip' in d){tourI=TOUR.length;return tourShow()}
+  if('gloss' in d)return glossSheet();
   if(d.rmlogo){delete LOGO[d.rmlogo];saveLogos();render();return logoSheet()}
 });
 async function loadReal(){try{const r=await fetch('/api/schedule',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&typeof d==='object'){REAL={...d,matches:Array.isArray(d.matches)?d.matches:[],events:Array.isArray(d.events)?d.events:[]};if(!app.querySelector('.sheet'))render()}}catch(e){}}

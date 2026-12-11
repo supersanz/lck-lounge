@@ -50,9 +50,9 @@ button:focus-visible,label:focus-within{outline:2px solid #fff;outline-offset:2p
 .fx2 .dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .fx2 .beam{position:absolute;top:-10%;width:46%;height:75%;transform-origin:50% 0;background:linear-gradient(180deg,color-mix(in oklab,var(--a) 70%,#fff) 0%,color-mix(in oklab,var(--a) 40%,transparent) 45%,transparent 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(10px);mix-blend-mode:screen}
 .fx2 .beam.l{left:-6%}.fx2 .beam.r{right:-6%}
-.fx2 .sweeppage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(100deg,transparent 0%,transparent 42%,rgba(0,0,0,.55) 47%,#000 52%,#000 100%);mask-image:linear-gradient(100deg,transparent 0%,transparent 42%,rgba(0,0,0,.55) 47%,#000 52%,#000 100%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
+.fx2 .sweeppage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);mask-image:linear-gradient(108deg,transparent 0%,transparent 47%,#000 51%,#000 100%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
 .fx2 .sweeppage .pdim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:5}
-.fx2 .curl{position:absolute;top:-10%;bottom:-10%;left:0;width:42%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.28) 30%,color-mix(in oklab,var(--a) 55%,#fff) 48%,rgba(255,255,255,.55) 52%,transparent 62%,transparent 100%);mix-blend-mode:soft-light;opacity:.9;transform:translateX(-60%)}
+.fx2 .curl{position:absolute;top:-20%;bottom:-20%;left:0;width:34%;z-index:2;pointer-events:none;mix-blend-mode:screen;transform:translateX(-80%) skewX(-18deg);background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.35) 44%,rgba(255,255,255,.95) 49%,#fff 50%,rgba(255,255,255,.9) 51%,rgba(255,255,255,.25) 56%,transparent 64%,rgba(255,255,255,.4) 70%,rgba(255,255,255,.55) 71%,transparent 74%,transparent 100%);filter:blur(.6px)}
 .fx2 .em{z-index:3}
 .fx2 .flippage{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;transform-origin:0 50%;backface-visibility:hidden;box-shadow:24px 0 50px -10px rgba(0,0,0,.65);z-index:2;pointer-events:none}
 .fx2 .flippage .pshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.75));opacity:0;z-index:4}
@@ -559,14 +559,14 @@ function setFav(id,ev){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.style.transition='';app.style.transition=''}));
     fx.insertBefore(page,em);const ps=page.querySelector('main');if(ps)ps.scrollTop=st;
     const band=document.createElement('div');band.className='curl';fx.appendChild(band);
-    const D=1050,ez='cubic-bezier(.55,.05,.3,1)';
+    const D=560,ez='cubic-bezier(.45,0,.2,1)';
     // 경계가 왼쪽→오른쪽: 위 화면이 왼쪽부터 걷힘
     page.animate([{WebkitMaskPosition:'100% 0',maskPosition:'100% 0'},{WebkitMaskPosition:'0% 0',maskPosition:'0% 0'}],{duration:D,easing:ez,fill:'forwards'});
-    band.animate([{transform:'translateX(-60%) skewX(-8deg)'},{transform:'translateX(190%) skewX(-8deg)'}],{duration:D,easing:ez,fill:'forwards'});
+    band.animate([{transform:'translateX(-80%) skewX(-18deg)',opacity:.6},{transform:'translateX(80%) skewX(-18deg)',opacity:1,offset:.45},{transform:'translateX(260%) skewX(-18deg)',opacity:.7}],{duration:D,easing:ez,fill:'forwards'});
     // 로고는 경계가 지날 때 빨려 들 듯 흐려지며 사라짐
-    em.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'scale(1)',filter:'blur(0)',opacity:1,offset:.3},{transform:'translateX(26px) scale(.7,.92)',filter:'blur(8px)',opacity:0}],{duration:D*.75,easing:'cubic-bezier(.5,0,.7,.4)',fill:'forwards'});
+    em.animate([{transform:'scale(1)',filter:'blur(0) brightness(1)',opacity:1},{transform:'scale(1)',filter:'blur(0) brightness(1.8)',opacity:1,offset:.45},{transform:'translateX(18px) scale(.86)',filter:'blur(6px) brightness(2.2)',opacity:0}],{duration:D*.9,easing:'cubic-bezier(.5,0,.7,.4)',fill:'forwards'});
   },700);
-  setTimeout(()=>fx.remove(),700+1200);
+  setTimeout(()=>fx.remove(),700+800);
   let seen=false;try{seen=localStorage.getItem('lck-tour')==='1'}catch(e){}
   if(!seen)setTimeout(()=>{if(tourI<0){tourI=0;tourShow()}},2200);
 }
